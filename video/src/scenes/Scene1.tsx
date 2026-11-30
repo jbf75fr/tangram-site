@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Carte, Cle, Logo, Marque, POLICE, entre, fmt, hasard, ressort, secousse } from "../commun";
+import { C, Camera, Carte, Cle, Logo, Marque, POLICE, entre, fmt, hasard, ressort, secousse, useFormat } from "../commun";
 
 // Scène 1 (0 à 9 s) : le client écrit, les réponses affluent dans le CRM, tangram.cx les récupère.
 export const COMMENTAIRE = "Conseiller très à l'écoute, mais trois semaines pour être livré. Je ne recommanderai pas.";
@@ -19,6 +19,23 @@ const CLES: Cle[] = [
   [7.75, 1420, 560, 1.35],
   [8.05, 1520, 540, 1.6],
   [8.7, 1520, 540, 45],
+];
+
+// Vertical (LinkedIn) : le CRM en haut, tangram.cx en dessous, la caméra descend de l'un à l'autre.
+const CLES_V: Cle[] = [
+  [0, 960, 400, 1.6],
+  [0.55, 960, 400, 1.55],
+  [0.85, 960, 620, 1.16],
+  [2.3, 960, 640, 1.12],
+  [2.75, 960, 540, 1.12],
+  [3.0, 560, 540, 1.15],
+  [3.6, 530, 560, 1.22],
+  [4.25, 530, 580, 1.2],
+  [4.65, 530, 890, 0.86],
+  [5.8, 530, 900, 0.88],
+  [7.75, 530, 1250, 1.35],
+  [8.05, 530, 1250, 1.6],
+  [8.7, 530, 1250, 45],
 ];
 
 // Le carré d'enquête : centré en (960, 540), 900 x 660.
@@ -202,11 +219,12 @@ const Crm: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const P0 = { x: 910, y: 540 };
-const P1 = { x: 1130, y: 360 };
-const P2 = { x: 1270, y: 720 };
-const P3 = { x: 1450, y: 540 };
-const surCourbe = (u: number) => {
+// Position de la tuile tangram.cx et chemin des commentaires depuis le CRM, selon le format.
+const TUILE_H = { x: 1580, y: 540 };
+const TUILE_V = { x: 530, y: 1250 };
+const CHEMIN_H = [{ x: 910, y: 540 }, { x: 1130, y: 360 }, { x: 1270, y: 720 }, { x: 1450, y: 540 }];
+const CHEMIN_V = [{ x: 530, y: 900 }, { x: 380, y: 980 }, { x: 680, y: 1030 }, { x: 530, y: 1100 }];
+const surCourbe = (u: number, [P0, P1, P2, P3]: { x: number; y: number }[]) => {
   const v = 1 - u;
   return {
     x: v * v * v * P0.x + 3 * v * v * u * P1.x + 3 * v * u * u * P2.x + u * u * u * P3.x,
@@ -216,6 +234,10 @@ const surCourbe = (u: number) => {
 const BULLES = Array.from({ length: 60 }, (_, i) => 4.7 + i * 0.052 + hasard(i + 30) * 0.04);
 
 const Flux: React.FC<{ t: number }> = ({ t }) => {
+  const { v } = useFormat();
+  const T = v ? TUILE_V : TUILE_H;
+  const CH = v ? CHEMIN_V : CHEMIN_H;
+  const [P0, P1, P2, P3] = CH;
   const trace = entre(t, 4.3, 4.8, 0, 1);
   const tuile = ressort(t, 4.55, 11);
   const arrivees = BULLES.map((d) => d + 0.38);
@@ -223,10 +245,10 @@ const Flux: React.FC<{ t: number }> = ({ t }) => {
   const anneau = entre(t, 5.0, 7.9, 0, 1, (n) => n);
   return (
     <>
-      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+      <svg width={1920} height={1600} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
         <defs>
           <clipPath id="revele">
-            <rect x={P0.x - 10} y={0} width={(P3.x - P0.x + 20) * trace} height={1080} />
+            {v ? <rect x={0} y={P0.y - 10} width={1920} height={(P3.y - P0.y + 20) * trace} /> : <rect x={P0.x - 10} y={0} width={(P3.x - P0.x + 20) * trace} height={1080} />}
           </clipPath>
         </defs>
         <path
@@ -240,14 +262,14 @@ const Flux: React.FC<{ t: number }> = ({ t }) => {
           clipPath="url(#revele)"
         />
       </svg>
-      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-        <circle cx={1580} cy={540} r={178} fill="none" stroke={C.grisClair} strokeWidth={10} opacity={tuile} />
-        <circle cx={1580} cy={540} r={178} fill="none" stroke={C.iris} strokeWidth={10} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - anneau} transform="rotate(-90 1580 540)" />
+      <svg width={1920} height={1600} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <circle cx={T.x} cy={T.y} r={178} fill="none" stroke={C.grisClair} strokeWidth={10} opacity={tuile} />
+        <circle cx={T.x} cy={T.y} r={178} fill="none" stroke={C.iris} strokeWidth={10} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - anneau} transform={`rotate(-90 ${T.x} ${T.y})`} />
       </svg>
       {BULLES.map((debut, i) => {
         const u = entre(t, debut, debut + 0.38, 0, 1, (n) => n * n);
         if (u <= 0 || u >= 1) return null;
-        const p = surCourbe(u);
+        const p = surCourbe(u, CH);
         return (
           <div
             key={i}
@@ -277,8 +299,8 @@ const Flux: React.FC<{ t: number }> = ({ t }) => {
       <div
         style={{
           position: "absolute",
-          left: 1440,
-          top: 400,
+          left: T.x - 140,
+          top: T.y - 140,
           width: 280,
           height: 280,
           borderRadius: 48,
@@ -292,11 +314,11 @@ const Flux: React.FC<{ t: number }> = ({ t }) => {
       >
         <Logo taille={190} />
       </div>
-      <div style={{ position: "absolute", left: 1440, top: 712, width: 280, textAlign: "center", opacity: tuile }}>
+      <div style={{ position: "absolute", left: T.x - 140, top: T.y + 172, width: 280, textAlign: "center", opacity: tuile }}>
         <Marque taille={40} />
       </div>
       {/* Souveraineté : formulation du site, sans promettre que rien ne quitte l'Union européenne. */}
-      <div style={{ position: "absolute", left: 1580 - 260, top: 790, width: 520, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: T.x - 260, top: T.y + 250, width: 520, display: "flex", justifyContent: "center" }}>
         <div
           style={{
             display: "flex",
@@ -326,10 +348,11 @@ const Flux: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const Scene1: React.FC<{ t: number }> = ({ t }) => {
+  const { v } = useFormat();
   if (t > 8.8) return null;
   return (
     <AbsoluteFill style={{ fontFamily: POLICE, overflow: "hidden" }}>
-      <Camera t={t} cles={CLES} extra={secousse(t, [0.35, 2.55, 4.55], 0.03)}>
+      <Camera t={t} cles={v ? CLES_V : CLES} extra={secousse(t, [0.35, 2.55, 4.55], 0.03)}>
         <Crm t={t} />
         <Flux t={t} />
         <Enquete t={t} />

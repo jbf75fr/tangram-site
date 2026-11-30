@@ -71,7 +71,16 @@ export const camera = (t: number, cles: Cle[]) => {
 export const secousse = (t: number, instants: number[], force = 0.025) =>
   instants.reduce((acc, i) => acc + (t >= i ? force * Math.exp(-(t - i) * 9) : 0), 0);
 
+// Format de la vidéo : horizontal 16:9 (site) ou vertical 4:5 (LinkedIn). Les scènes lisent v pour
+// choisir leur mise en page ; la caméra centre toujours son point sur le milieu de l'image.
+export const Format = React.createContext({ L: 1920, H: 1080 });
+export const useFormat = () => {
+  const f = React.useContext(Format);
+  return { ...f, v: f.H > f.L };
+};
+
 export const Camera: React.FC<{ t: number; cles: Cle[]; extra?: number; children: React.ReactNode }> = ({ t, cles, extra = 0, children }) => {
+  const { L, H } = useFormat();
   const c = camera(t, cles);
   const z = c.z * (1 + extra);
   return (
@@ -83,7 +92,8 @@ export const Camera: React.FC<{ t: number; cles: Cle[]; extra?: number; children
         width: 1920,
         height: 1080,
         transformOrigin: "0 0",
-        transform: `translate(960px, 540px) scale(${z}) translate(${-c.x}px, ${-c.y}px)`,
+        // En vertical, le centre est remonté pour laisser le bas de l'image aux phrases incrustées.
+        transform: `translate(${L / 2}px, ${H / 2 - (H > L ? 110 : 0)}px) scale(${z}) translate(${-c.x}px, ${-c.y}px)`,
       }}
     >
       {children}
