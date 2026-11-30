@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Curseur, Marque, PIECES_LOGO, POLICE, entre, hasard, ressort, secousse } from "../commun";
+import { C, Camera, Curseur, Marque, PIECES_LOGO, POLICE, entre, hasard, ressort, secousse, useFormat } from "../commun";
 
 // Scène 5 (38 à 50 s) : « Comme au tangram, chaque retour trouve sa place » : des cartes de commentaires
 // forment une à une les pièces du logo au rythme de la voix, puis la phrase finale et l'essai gratuit.
@@ -16,6 +16,9 @@ const vif = (t: number, a: number, b: number) => entre(t, a, b, 0, 1, (n) => (n 
 // dizaines de cartes de commentaires (celles du mur du début) en jaillissent, flottent, puis
 // filent par groupes former chacune des sept pièces du logo, au rythme de la voix.
 const PAR_PIECE = 9;
+// Format courant (fixé à chaque image par Scene5) : en vertical, le logo est plus haut et plus grand.
+let V = false;
+const LOGO = () => (V ? { x: 960, y: 400, taille: 400 } : { x: 960, y: 470, taille: 340 });
 const RETOURS = Array.from({ length: PIECES_LOGO.length * PAR_PIECE }, (_, j) => {
   const piece = j % PIECES_LOGO.length;
   const rang = Math.floor(j / PIECES_LOGO.length);
@@ -24,11 +27,12 @@ const RETOURS = Array.from({ length: PIECES_LOGO.length * PAR_PIECE }, (_, j) =>
   const [u, v] = CENTRES[piece];
   return {
     piece,
-    x: Math.max(80, Math.min(1840, 960 + Math.cos(angle) * rayon * 1.2)),
-    y: Math.max(70, Math.min(1010, 540 + Math.sin(angle) * rayon * 0.62)),
-    // Centre de la pièce à l'écran (logo de 340 px centré en 960 x 470, grille de 34 unités).
-    cibleX: 800 + 10 * u + (hasard(j + 400) - 0.5) * 30,
-    cibleY: 310 + 10 * v + (hasard(j + 500) - 0.5) * 30,
+    angle,
+    rayon,
+    u,
+    v,
+    dx: (hasard(j + 400) - 0.5) * 30,
+    dy: (hasard(j + 500) - 0.5) * 30,
     depart: POSES[piece] - 0.45 + rang * 0.025,
     rotation: (hasard(j + 600) - 0.5) * 50,
     ton: hasard(j + 700),
@@ -45,10 +49,15 @@ const Retours: React.FC<{ t: number }> = ({ t }) => {
         if (vol >= 1) return null;
         const flotteX = Math.sin((t - 38) * 0.9 + j) * 14;
         const flotteY = Math.cos((t - 38) * 0.7 + j) * 10;
-        const x0 = 960 + (r.x + flotteX - 960) * jaillit;
-        const y0 = 540 + (r.y + flotteY - 540) * jaillit;
-        const x = x0 + (r.cibleX - x0) * vol;
-        const y = y0 + (r.cibleY - y0) * vol;
+        // Dispersion : large en horizontal ; en vertical, dans la colonne visible (x de 440 à 1480).
+        const rx = V ? Math.max(470, Math.min(1450, 960 + Math.cos(r.angle) * r.rayon * 0.75)) : Math.max(80, Math.min(1840, 960 + Math.cos(r.angle) * r.rayon * 1.2));
+        const ry = V ? Math.max(30, Math.min(1150, 540 + Math.sin(r.angle) * r.rayon * 1.05)) : Math.max(70, Math.min(1010, 540 + Math.sin(r.angle) * r.rayon * 0.62));
+        const x0 = 960 + (rx + flotteX - 960) * jaillit;
+        const y0 = 540 + (ry + flotteY - 540) * jaillit;
+        // Centre de la pièce à l'écran (grille de 34 unités du logo).
+        const lg = LOGO();
+        const x = x0 + (lg.x - lg.taille / 2 + (lg.taille / 34) * (r.u + 1) + r.dx - x0) * vol;
+        const y = y0 + (lg.y - lg.taille / 2 + (lg.taille / 34) * (r.v + 1) + r.dy - y0) * vol;
         const echelle = (0.4 + 0.6 * jaillit) * (1 - 0.85 * vol);
         return (
           <div
@@ -120,12 +129,15 @@ const centrePiece = (points: string) => {
 };
 
 export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedin = false }) => {
+  const { v } = useFormat();
+  V = v;
   if (t < 37.78) return null;
   // Le logo, d'abord grand au centre, rejoint le nom en haut.
   const range = vif(t, 43.6, 44.05);
-  const taille = 340 + (110 - 340) * range;
-  const cx = 960 + (775 - 960) * range;
-  const cy = 470 + (170 - 470) * range;
+  const lg = LOGO();
+  const taille = lg.taille + (110 - lg.taille) * range;
+  const cx = lg.x + (775 - lg.x) * range;
+  const cy = lg.y + (170 - lg.y) * range;
   const marque = ressort(t, 43.8, 13);
   const bouton = ressort(t, 45.42, 10);
   // Sur LinkedIn, rien à cliquer dans la vidéo : le bouton devient l'adresse du site, sans curseur.
@@ -176,20 +188,33 @@ export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedi
           const [vx, vy] = centrePiece(PIECES_LOGO[p.piece].points);
           const [ex, ey] = ecart(p.piece);
           const [px, py] = surEcran(vx + ex, vy + ey);
-          const bx = p.x;
+          const bx = v ? 540 : p.x;
+          const by = v ? 720 + (p.rang - 1) * 105 : p.y;
           return (
             <React.Fragment key={p.rang}>
               <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-                <line x1={px} y1={py} x2={px + (bx - px) * Math.min(1, a)} y2={py + (p.y - py) * Math.min(1, a)} stroke={C.encre} strokeWidth={3} strokeLinecap="round" />
-                <circle cx={px} cy={py} r={8 * Math.min(1, a)} fill={C.encre} stroke={C.blanc} strokeWidth={3} />
+                {v ? (
+                  // En vertical, pas de trait : la pièce porte le numéro de sa priorité, listée dessous.
+                  <g transform={`translate(${px} ${py}) scale(${Math.min(1, a)})`}>
+                    <circle r={26} fill={C.beurre} stroke={C.encre} strokeWidth={3} />
+                    <text y={11} textAnchor="middle" fontSize={30} fontWeight={800} fill={C.encre} fontFamily="Figtree">
+                      {p.rang}
+                    </text>
+                  </g>
+                ) : (
+                  <>
+                    <line x1={px} y1={py} x2={px + (bx - px) * Math.min(1, a)} y2={py + (p.y - py) * Math.min(1, a)} stroke={C.encre} strokeWidth={3} strokeLinecap="round" />
+                    <circle cx={px} cy={py} r={8 * Math.min(1, a)} fill={C.encre} stroke={C.blanc} strokeWidth={3} />
+                  </>
+                )}
               </svg>
               <div
                 style={{
                   position: "absolute",
                   left: bx,
-                  top: p.y,
-                  transform: `translate(${p.gauche ? "-100%" : "0"}, -50%) scale(${0.6 + 0.4 * a})`,
-                  transformOrigin: p.gauche ? "right center" : "left center",
+                  top: by,
+                  transform: `translate(${p.gauche && !v ? "-100%" : "0"}, -50%) scale(${0.6 + 0.4 * a})`,
+                  transformOrigin: p.gauche && !v ? "right center" : "left center",
                   opacity: Math.min(1, a * 2),
                   display: "flex",
                   alignItems: "center",
@@ -213,7 +238,7 @@ export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedi
           <Marque taille={64} />
         </div>
 
-        <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", fontSize: 100, fontWeight: 800, color: C.encre, letterSpacing: -2.5, lineHeight: 1.12 }}>
+        <div style={{ position: "absolute", left: v ? 470 : 0, right: v ? 470 : 0, top: 300, textAlign: "center", fontSize: v ? 92 : 100, fontWeight: 800, color: C.encre, letterSpacing: -2.5, lineHeight: 1.12 }}>
           <div>
             <Mots t={t} mots={MOTS_1} />
           </div>
@@ -231,18 +256,18 @@ export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedi
           </div>
         </div>
 
-        <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: v ? 760 : 640, display: "flex", justifyContent: "center" }}>
           <div style={{ position: "relative", opacity: Math.min(1, bouton * 2), transform: `scale(${(0.4 + 0.6 * bouton) * (t > clic && t < clic + 0.15 ? 0.94 : 1)})` }}>
             <div style={{ position: "absolute", inset: 0, borderRadius: 999, boxShadow: `0 0 0 ${onde * 40}px rgba(255,228,92,${0.6 * (1 - onde)})` }} />
-            <div style={{ position: "relative", background: C.beurre, color: C.encre, borderRadius: 999, padding: "34px 76px", fontSize: 54, fontWeight: 800, boxShadow: "0 18px 40px rgba(30,16,51,0.18)" }}>
+            <div style={{ position: "relative", background: C.beurre, color: C.encre, borderRadius: 999, padding: v ? "30px 60px" : "34px 76px", fontSize: v ? 48 : 54, fontWeight: 800, boxShadow: "0 18px 40px rgba(30,16,51,0.18)" }}>
               {linkedin ? "Essai gratuit sur tangram.cx" : "Essayer gratuitement"}
             </div>
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 820, textAlign: "center", fontSize: 36, fontWeight: 700, color: C.encreDouce, opacity: entre(t, 46.2, 46.5, 0, 1), transform: `translateY(${entre(t, 46.2, 46.5, 20, 0)}px)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: v ? 950 : 820, textAlign: "center", fontSize: v ? 40 : 36, fontWeight: 700, color: C.encreDouce, opacity: entre(t, 46.2, 46.5, 0, 1), transform: `translateY(${entre(t, 46.2, 46.5, 20, 0)}px)` }}>
           <span style={{ color: C.iris }}>500 commentaires</span> analysés gratuitement
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 878, textAlign: "center", fontSize: 30, fontWeight: 600, color: C.encreDouce, opacity: entre(t, 46.6, 46.9, 0, 1), transform: `translateY(${entre(t, 46.6, 46.9, 20, 0)}px)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: v ? 1015 : 878, textAlign: "center", fontSize: v ? 34 : 30, fontWeight: 600, color: C.encreDouce, opacity: entre(t, 46.6, 46.9, 0, 1), transform: `translateY(${entre(t, 46.6, 46.9, 20, 0)}px)` }}>
           Un expert vous accompagne dès l'essai.
         </div>
         {!linkedin && <Curseur x={1500 + (1080 - 1500) * vers} y={1000 + (720 - 1000) * vers} appui={t > clic && t < clic + 0.15} opacite={entre(t, 47.6, 47.75, 0, 1)} />}

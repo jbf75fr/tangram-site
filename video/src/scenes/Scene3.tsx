@@ -532,7 +532,9 @@ export const PieceTransit: React.FC<{ t: number }> = ({ t }) => {
   const depart = { x: CX() + (ax - c.x) * c.z, y: CY() + (ay - c.y) * c.z };
   const poussee = entre(t, POUSSEE[0], POUSSEE[1], 0, 1, enDouceur);
   // La cible arrive avec la scène 4, qui entre par la droite.
-  const cible = { x: CIBLE_PLAN.x + (1 - poussee) * 1920, y: CIBLE_PLAN.y };
+  // En vertical, la scène 4 commence centrée en 610 x 540 avec un zoom de 1,1.
+  const plan = V ? { x: CX() + (206 + 15 - 610) * 1.1, y: CY() + (230 - 540) * 1.1 } : CIBLE_PLAN;
+  const cible = { x: plan.x + (1 - poussee) * (V ? 1080 : 1920), y: plan.y };
   const u = entre(t, DEPART_SAUT, ATTERRISSAGE, 0, 1, (n) => n);
   const e = enDouceur(u);
   const x = depart.x + (cible.x - depart.x) * e;
