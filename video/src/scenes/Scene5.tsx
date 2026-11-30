@@ -119,7 +119,7 @@ const centrePiece = (points: string) => {
   return [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
 };
 
-export const Scene5: React.FC<{ t: number }> = ({ t }) => {
+export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedin = false }) => {
   if (t < 37.78) return null;
   // Le logo, d'abord grand au centre, rejoint le nom en haut.
   const range = vif(t, 43.6, 44.05);
@@ -128,7 +128,8 @@ export const Scene5: React.FC<{ t: number }> = ({ t }) => {
   const cy = 470 + (170 - 470) * range;
   const marque = ressort(t, 43.8, 13);
   const bouton = ressort(t, 45.42, 10);
-  const clic = 48.55;
+  // Sur LinkedIn, rien à cliquer dans la vidéo : le bouton devient l'adresse du site, sans curseur.
+  const clic = linkedin ? 1000 : 48.55;
   const vers = entre(t, 47.7, 48.35, 0, 1, (n) => 1 - Math.pow(1 - n, 3));
   const onde = entre(t, clic, clic + 0.6, 0, 1);
   const eclate = t < ECLATE[2] ? vif(t, ECLATE[0], ECLATE[1]) : 1 - vif(t, ECLATE[2], ECLATE[3]);
@@ -234,7 +235,7 @@ export const Scene5: React.FC<{ t: number }> = ({ t }) => {
           <div style={{ position: "relative", opacity: Math.min(1, bouton * 2), transform: `scale(${(0.4 + 0.6 * bouton) * (t > clic && t < clic + 0.15 ? 0.94 : 1)})` }}>
             <div style={{ position: "absolute", inset: 0, borderRadius: 999, boxShadow: `0 0 0 ${onde * 40}px rgba(255,228,92,${0.6 * (1 - onde)})` }} />
             <div style={{ position: "relative", background: C.beurre, color: C.encre, borderRadius: 999, padding: "34px 76px", fontSize: 54, fontWeight: 800, boxShadow: "0 18px 40px rgba(30,16,51,0.18)" }}>
-              Essayer gratuitement
+              {linkedin ? "Essai gratuit sur tangram.cx" : "Essayer gratuitement"}
             </div>
           </div>
         </div>
@@ -244,7 +245,7 @@ export const Scene5: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", left: 0, right: 0, top: 878, textAlign: "center", fontSize: 30, fontWeight: 600, color: C.encreDouce, opacity: entre(t, 46.6, 46.9, 0, 1), transform: `translateY(${entre(t, 46.6, 46.9, 20, 0)}px)` }}>
           Un expert vous accompagne dès l'essai.
         </div>
-        <Curseur x={1500 + (1080 - 1500) * vers} y={1000 + (720 - 1000) * vers} appui={t > clic && t < clic + 0.15} opacite={entre(t, 47.6, 47.75, 0, 1)} />
+        {!linkedin && <Curseur x={1500 + (1080 - 1500) * vers} y={1000 + (720 - 1000) * vers} appui={t > clic && t < clic + 0.15} opacite={entre(t, 47.6, 47.75, 0, 1)} />}
       </Camera>
     </AbsoluteFill>
   );
