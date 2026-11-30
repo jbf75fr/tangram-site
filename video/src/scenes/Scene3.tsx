@@ -1,9 +1,21 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Carte, Cle, Logo, POLICE, camera, entre, fmt, hasard, ressort, secousse, signe, Wagon } from "../commun";
+import { C, Camera, Carte, Cle, Logo, POLICE, camera, entre, fmt, hasard, ressort, secousse, signe, Wagon, useFormat } from "../commun";
 
 // Scène 3 (21 à 30 s) : des milliers de retours deviennent des indicateurs, puis la frise du parcours d'achat,
 // parcourue par une pièce de tangram qui plonge dans les sous-étapes de la Livraison.
+
+// Format courant, fixé à chaque image par Scene3 et PieceTransit (raccourci : variable de module
+// plutôt qu'un contexte, parce que les calculs de trajet et de caméra sont des fonctions simples).
+let V = false;
+// Milieu de l'écran (en vertical, remonté pour laisser la place aux phrases incrustées).
+const CX = () => (V ? 540 : 960);
+const CY = () => (V ? 565 : 540);
+// En vertical, la même largeur de page tient dans 1080 pixels : zooms multipliés par KZ.
+const KZ = () => (V ? 0.6 : 1);
+// Textes de la frise agrandis en vertical (étapes, puis sous-étapes vues de plus loin).
+const KT = () => (V ? 1.6 : 1);
+const KS = () => (V ? 1.7 : 1);
 
 // ---------- Mur de commentaires ----------
 const COLONNES = 41;
@@ -16,8 +28,8 @@ const PAS_Y = 86;
 const Mur: React.FC<{ t: number }> = ({ t }) => {
   if (t > 22.1) return null;
   const cles: Cle[] = [
-    [20.3, 960, 540, 3.2],
-    [20.8, 960, 540, 3.0],
+    [20.3, 960, 540, 3.2 * KZ()],
+    [20.8, 960, 540, 3.0 * KZ()],
     [21.6, 960, 540, 0.55],
   ];
   const range = entre(t, MORPHOSE[0] - 0.15, MORPHOSE[0] + 0.3, 0, 1, (n) => n * n * n);
@@ -73,7 +85,7 @@ const Indicateur: React.FC<{ t: number; i: number; libelle: string; children: Re
     <div
       style={{
         flex: 1,
-        height: 190,
+        height: V ? 245 : 190,
         borderRadius: 22,
         padding: "26px 30px",
         boxSizing: "border-box",
@@ -83,7 +95,7 @@ const Indicateur: React.FC<{ t: number; i: number; libelle: string; children: Re
         transform: `translateY(${(1 - a) * 60}px) scale(${0.85 + 0.15 * a})`,
       }}
     >
-      <div style={{ fontSize: 22, color: C.encreDouce, fontWeight: 600 }}>{libelle}</div>
+      <div style={{ fontSize: V ? 34 : 22, color: C.encreDouce, fontWeight: 600 }}>{libelle}</div>
       {children}
     </div>
   );
@@ -206,7 +218,7 @@ const xPiece = (t: number) => {
 };
 
 // Caméra du tableau de bord (coordonnées de la page) : la colonne Livraison est centrée en x = 960.
-const CLES_SUITE: Cle[] = [
+const CLES_SUITE_H: Cle[] = [
   // La feuille redressée tombe exactement sur ce cadrage (centre 960 x 660, zoom 1,14).
   [FIN_PP, 960, 660, 1.14],
   [24.85, 960, 660, 1.14],
@@ -215,22 +227,32 @@ const CLES_SUITE: Cle[] = [
   [28.4, 960, 660, 1.14],
   [30.45, 1000, 680, 1.2],
 ];
+// Vertical : la page entière (indicateurs sur deux rangées, frise dessous) tient en largeur.
+const CLES_SUITE_V: Cle[] = [
+  [FIN_PP, 960, 720, 0.66],
+  [24.85, 960, 720, 0.66],
+  [25.45, 960, 90 + 640 + 250, 2.45],
+  [27.55, 960, 90 + 640 + 250, 2.45],
+  [28.4, 960, 720, 0.66],
+  [30.45, 990, 730, 0.69],
+];
+const clesSuite = () => (V ? CLES_SUITE_V : CLES_SUITE_H);
 // Origine de la frise dans la page.
 const OX = 140 + 36;
-const OY = 90 + 322;
+const oy = () => 90 + (V ? 640 : 322);
 // Position de la pièce dans la page : pendant le vol, la caméra la garde au centre de l'écran.
 const posPiece = (t: number): [number, number] => {
   const x = xPiece(t);
-  return [OX + x, OY + yBezier(traceA(0), x)];
+  return [OX + x, oy() + yBezier(traceA(0), x)];
 };
 const ZOOM_VOL = 2.6;
 // Taille du wagon à l'écran (demi-largeur, en pixels) selon le zoom : il grandit un peu quand on
 // s'approche et rapetisse quand on recule, pour garder la même proportion avec la frise.
-const tailleWagon = (z: number) => 22 * Math.pow(z, 0.45);
+const tailleWagon = (z: number) => (V ? 1.25 * KZ() * 22 * Math.pow(z / KZ(), 0.45) : 22 * Math.pow(z, 0.45));
 // De face, la caméra suit la pièce en reculant doucement (2,6 puis 1,7), puis dévoile tout le tableau de bord.
-const zoomVol = (t: number) => ZOOM_VOL - 0.9 * entre(t, DEBUT_VOL, REDRESSE, 0, 1, (n) => n * n * (3 - 2 * n));
+const zoomVol = (t: number) => KZ() * (ZOOM_VOL - 0.9 * entre(t, DEBUT_VOL, REDRESSE, 0, 1, (n) => n * n * (3 - 2 * n)));
 const clesTableau = (t: number): Cle[] =>
-  t < REDRESSE ? [[0, ...posPiece(t), zoomVol(t)]] : [[REDRESSE, ...posPiece(REDRESSE), zoomVol(REDRESSE)], ...CLES_SUITE];
+  t < REDRESSE ? [[0, ...posPiece(t), zoomVol(t)]] : [[REDRESSE, ...posPiece(REDRESSE), zoomVol(REDRESSE)], ...clesSuite()];
 
 const Frise: React.FC<{ t: number }> = ({ t }) => {
   const z = camera(t, clesTableau(t)).z;
@@ -280,7 +302,7 @@ const Frise: React.FC<{ t: number }> = ({ t }) => {
           return (
             <g key={e.nom}>
               <circle cx={x} cy={y} r={14 * a} fill={negatif ? C.rouge : C.vert} stroke={C.blanc} strokeWidth={4} />
-              <g opacity={a} transform={`translate(${x} ${y - 50}) scale(${0.6 + 0.4 * a})`}>
+              <g opacity={a} transform={`translate(${x} ${y - 50 * KT()}) scale(${(0.6 + 0.4 * a) * KT()})`}>
                 <rect x={-46} y={-21} width={92} height={42} rx={21} fill={C.blanc} stroke={C.grisClair} strokeWidth={2} />
                 <text x={0} y={9} textAnchor="middle" fontSize={25} fontWeight={800} fill={negatif ? C.rougeTexte : C.vertTexte} fontFamily="Figtree">
                   {signe(e.score)}
@@ -288,7 +310,7 @@ const Frise: React.FC<{ t: number }> = ({ t }) => {
               </g>
               {i === 2 && (
                 // « et le chiffre d'affaires en jeu » : le montant de la Livraison apparaît au-dessus de son score.
-                <g opacity={ressort(t, CA_LIVRAISON, 11)} transform={`translate(${x} ${y - 112}) scale(${0.6 + 0.4 * ressort(t, CA_LIVRAISON, 11)})`}>
+                <g opacity={ressort(t, CA_LIVRAISON, 11)} transform={`translate(${x} ${y - 112 * KT()}) scale(${(0.6 + 0.4 * ressort(t, CA_LIVRAISON, 11)) * KT()})`}>
                   <rect x={-118} y={-25} width={236} height={50} rx={25} fill={C.encre} />
                   <text x={0} y={9} textAnchor="middle" fontSize={25} fontWeight={800} fill={C.blanc} fontFamily="Figtree">
                     61 800 € en jeu
@@ -296,11 +318,11 @@ const Frise: React.FC<{ t: number }> = ({ t }) => {
                 </g>
               )}
               <g opacity={ressort(t, DEBUT_VOL - 0.5 + i * 0.05)}>
-                <circle cx={x} cy={452} r={18} fill={C.beurre} />
-                <text x={x} y={461} textAnchor="middle" fontSize={22} fontWeight={800} fill={C.encre} fontFamily="Figtree">
+                <circle cx={x} cy={440 + 12 * KT()} r={18 * KT()} fill={C.beurre} />
+                <text x={x} y={440 + 21 * KT()} textAnchor="middle" fontSize={22 * KT()} fontWeight={800} fill={C.encre} fontFamily="Figtree">
                   {i + 1}
                 </text>
-                <text x={x} y={505} textAnchor="middle" fontSize={26} fontWeight={700} fill={C.encre} fontFamily="Figtree">
+                <text x={x} y={440 + 65 * KT()} textAnchor="middle" fontSize={26 * (V ? 1.3 : 1)} fontWeight={700} fill={C.encre} fontFamily="Figtree">
                   {e.nom}
                 </text>
               </g>
@@ -320,13 +342,13 @@ const Frise: React.FC<{ t: number }> = ({ t }) => {
             <g key={e.nom}>
               {pire && t > PIRE && <circle cx={p.x} cy={p.y} r={r + 3 + 4 * pouls} fill="none" stroke={C.rouge} strokeWidth={1.2} opacity={0.5 * (1 - pouls)} />}
               <circle cx={p.x} cy={p.y} r={r} fill={negatif ? C.rouge : C.vert} stroke={C.blanc} strokeWidth={1.2} />
-              <g transform={`translate(${p.x} ${p.y - 15}) scale(${pire ? 1 + 0.3 * alerte : 1})`}>
+              <g transform={`translate(${p.x} ${p.y - 15 * KS()}) scale(${(pire ? 1 + 0.3 * alerte : 1) * KS()})`}>
                 <rect x={-12} y={-6} width={24} height={12} rx={6} fill={C.blanc} stroke={C.grisClair} strokeWidth={0.5} />
                 <text x={0} y={2.6} textAnchor="middle" fontSize={7.4} fontWeight={800} fill={negatif ? C.rougeTexte : C.vertTexte} fontFamily="Figtree">
                   {signe(e.score)}
                 </text>
               </g>
-              <text x={p.x} y={p.y + 19} textAnchor="middle" fontSize={6.2} fontWeight={700} fill={C.encre} fontFamily="Figtree">
+              <text x={p.x} y={p.y + 19 * KS()} textAnchor="middle" fontSize={6.2 * KS()} fontWeight={700} fill={C.encre} fontFamily="Figtree">
                 {e.nom}
               </text>
             </g>
@@ -350,19 +372,22 @@ const Citation: React.FC<{ t: number }> = ({ t }) => {
   if (t < CITATION || t > DEPART_CITATION + 0.3) return null;
   const a = ressort(t, CITATION, 12) * (1 - entre(t, DEPART_CITATION, DEPART_CITATION + 0.25, 0, 1));
   const p = PTS_SOUS[1];
-  const z = 4.2;
-  const sx = 960 + (OX + p.x - 960) * z;
-  const sy = 540 + (OY + p.y - 732) * z;
+  // Position à l'écran du point « Délai de livraison », avec la caméra du moment.
+  const c = camera(CITATION, clesTableau(CITATION));
+  const sx = CX() + (OX + p.x - c.x) * c.z;
+  const sy = CY() + (oy() + p.y - c.y) * c.z;
+  // En vertical, la citation se place au-dessus du point, centrée ; en horizontal, à sa gauche.
+  const bx = V ? CX() : 700;
+  const by = V ? 190 : sy - 70;
   return (
     <>
-      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-        <line x1={sx - 30} y1={sy - 10} x2={700} y2={sy - 70} stroke={C.encre} strokeWidth={3} strokeDasharray="3 8" strokeLinecap="round" opacity={a} />
+      <svg width={1920} height={1350} style={{ position: "absolute", left: 0, top: 0 }}>
+        <line x1={sx - (V ? 0 : 30)} y1={sy - (V ? 40 : 10)} x2={bx} y2={by + (V ? 60 : 0)} stroke={C.encre} strokeWidth={3} strokeDasharray="3 8" strokeLinecap="round" opacity={a} />
       </svg>
       <div
         style={{
           position: "absolute",
-          right: 1920 - 700,
-          top: sy - 108,
+          ...(V ? { left: 40, right: 40, justifyContent: "center", flexWrap: "wrap", top: by - 40, whiteSpace: "normal", textAlign: "center" } : { right: 1920 - 700, top: sy - 108 }),
           display: "flex",
           alignItems: "center",
           gap: 14,
@@ -372,13 +397,13 @@ const Citation: React.FC<{ t: number }> = ({ t }) => {
           color: C.blanc,
           boxShadow: "0 18px 40px rgba(30,16,51,0.25)",
           opacity: Math.min(1, a * 2),
-          transform: `translateX(${(1 - a) * -60}px) scale(${0.7 + 0.3 * a})`,
-          transformOrigin: "100% 50%",
-          whiteSpace: "nowrap",
+          transform: `translate${V ? "Y" : "X"}(${(1 - a) * -60}px) scale(${0.7 + 0.3 * a})`,
+          transformOrigin: V ? "50% 50%" : "100% 50%",
+          ...(V ? {} : { whiteSpace: "nowrap" }),
         }}
       >
-        <span style={{ fontSize: 22, fontWeight: 700, color: C.beurre }}>Note : 6 / 10</span>
-        <span style={{ fontSize: 34, fontWeight: 700 }}>« trois semaines pour être livré »</span>
+        <span style={{ fontSize: V ? 32 : 22, fontWeight: 700, color: C.beurre }}>Note : 6 / 10</span>
+        <span style={{ fontSize: V ? 42 : 34, fontWeight: 700 }}>« trois semaines pour être livré »</span>
       </div>
     </>
   );
@@ -397,42 +422,42 @@ const Tableau: React.FC<{ t: number }> = ({ t }) => {
   const carte = ressort(t, 21.3, 13);
   return (
     <Camera t={t} cles={clesTableau(t)} extra={secousse(t, [PIRE], 0.015)}>
-      <Carte style={{ left: 140, top: 90, width: 1640, height: 900, overflow: "hidden", opacity: Math.min(1, fenetre * 2), transform: `scale(${1.25 - 0.25 * fenetre})` }}>
+      <Carte style={{ left: 140, top: 90, width: 1640, height: V ? 1240 : 900, overflow: "hidden", opacity: Math.min(1, fenetre * 2), transform: `scale(${1.25 - 0.25 * fenetre})` }}>
         <div style={{ height: 76, display: "flex", alignItems: "center", gap: 16, padding: "0 36px", borderBottom: `2px solid ${C.grisClair}` }}>
           <Logo taille={36} />
           <div style={{ fontSize: 26, fontWeight: 800 }}>Tableau de bord</div>
           <div style={{ marginLeft: "auto", fontSize: 22, color: C.encreDouce, fontWeight: 600 }}>Parcours d'achat</div>
         </div>
-        <div style={{ position: "absolute", left: 36, top: 106, width: 1568, display: "flex", gap: 22 }}>
+        <div style={{ position: "absolute", left: 36, top: 106, width: 1568, display: V ? "grid" : "flex", gridTemplateColumns: "1fr 1fr", gap: 22 }}>
           <Indicateur t={t} i={0} libelle="Commentaires analysés">
-            <div style={{ fontSize: 64, fontWeight: 800, marginTop: 14 }}>{fmt(compte)}</div>
+            <div style={{ fontSize: V ? 100 : 64, fontWeight: 800, marginTop: V ? 6 : 14 }}>{fmt(compte)}</div>
           </Indicateur>
           <Indicateur t={t} i={1} libelle="Recommandation (NPS)">
-            <div style={{ fontSize: 64, fontWeight: 800, marginTop: 14 }}>{signe(entre(t, FIN_PP, FIN_PP + 0.9, 0, -12))}</div>
+            <div style={{ fontSize: V ? 100 : 64, fontWeight: 800, marginTop: V ? 6 : 14 }}>{signe(entre(t, FIN_PP, FIN_PP + 0.9, 0, -12))}</div>
           </Indicateur>
           <Indicateur t={t} i={2} libelle="Tonalité">
             <div style={{ display: "flex", height: 22, borderRadius: 11, overflow: "hidden", marginTop: 34, background: C.grisClair }}>
               <div style={{ width: `${58 * remplissage}%`, background: C.vert }} />
               <div style={{ width: `${42 * remplissage}%`, background: C.rouge }} />
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, fontWeight: 700, marginTop: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: V ? 32 : 22, fontWeight: 700, marginTop: 14 }}>
               <span style={{ color: C.vertTexte }}>{Math.round(58 * remplissage)} % positif</span>
               <span style={{ color: C.rougeTexte }}>{Math.round(42 * remplissage)} % négatif</span>
             </div>
           </Indicateur>
           <Indicateur t={t} i={3} libelle="Clients à risque de départ">
-            <div style={{ fontSize: 64, fontWeight: 800, marginTop: 14, color: C.rougeTexte }}>{fmt(compte * 0.15)}</div>
+            <div style={{ fontSize: V ? 100 : 64, fontWeight: 800, marginTop: V ? 6 : 14, color: C.rougeTexte }}>{fmt(compte * 0.15)}</div>
             {/* Chiffre d'affaires de ces clients, en gris neutre comme dans l'application. */}
-            <div style={{ fontSize: 22, fontWeight: 700, color: C.encreDouce, marginTop: 4 }}>{fmt((compte / 12480) * 284300)} € en jeu</div>
+            <div style={{ fontSize: V ? 32 : 22, fontWeight: 700, color: C.encreDouce, marginTop: 4 }}>{fmt((compte / 12480) * 284300)} € en jeu</div>
           </Indicateur>
         </div>
         <div
           style={{
             position: "absolute",
             left: 36,
-            top: 322,
+            top: V ? 640 : 322,
             width: 1568,
-            height: 548,
+            height: V ? 570 : 548,
             borderRadius: 22,
             border: `2px solid ${C.grisClair}`,
             boxSizing: "border-box",
@@ -440,7 +465,7 @@ const Tableau: React.FC<{ t: number }> = ({ t }) => {
             transform: `translateY(${(1 - carte) * 60}px)`,
           }}
         >
-          <div style={{ position: "absolute", left: 34, top: 26, fontSize: 28, fontWeight: 800, opacity: 1 - entre(camera(t, clesTableau(t)).z, 1.6, 2.4, 0, 1) }}>Parcours client</div>
+          <div style={{ position: "absolute", left: 34, top: V ? 14 : 26, fontSize: V ? 30 : 28, fontWeight: 800, opacity: 1 - entre(camera(t, clesTableau(t)).z, 1.6, 2.4, 0, 1) }}>Parcours client</div>
           <Frise t={t} />
         </div>
       </Carte>
@@ -450,21 +475,13 @@ const Tableau: React.FC<{ t: number }> = ({ t }) => {
 
 const angleVol = (t: number) => (t >= FIN_PP ? 0 : ANGLE_VOL * (1 - entre(t, REDRESSE, FIN_PP, 0, 1, enDouceur)));
 // Projection d'un point de l'écran (avant bascule) par la rotation de la feuille autour du centre.
-const projette = (sx: number, sy: number, angle: number) => {
-  const a = (angle * Math.PI) / 180;
-  const dx = sx - 960;
-  const ox = 960 - DECALAGE_VOL;
-  const xr = 960 + dx * Math.cos(a) - DECALAGE_VOL * (ANGLE_VOL ? angle / ANGLE_VOL : 0);
-  const profondeur = dx * Math.sin(a);
-  const k = PERSPECTIVE / (PERSPECTIVE + profondeur);
-  return { x: ox + (xr - ox) * k, y: 540 + (sy - 540) * k, k };
-};
+const projette = (sx: number, sy: number, _angle: number) => ({ x: sx, y: sy, k: 1 });
 // La pièce pendant le vol : dessinée face à nous, posée sur la courbe, à la même taille que sur la frise.
 const ecranVol = (t: number) => {
   const angle = angleVol(t);
   const c = camera(t, clesTableau(t));
   const [ax, ay] = posPiece(t);
-  const p = projette(960 + (ax - c.x) * c.z, 540 + (ay - c.y) * c.z, angle);
+  const p = projette(CX() + (ax - c.x) * c.z, CY() + (ay - c.y) * c.z, angle);
   const x = xPiece(t);
   const pente = Math.atan2(yBezier(traceA(0), x + 1.5) - yBezier(traceA(0), x - 1.5), 3);
   const rot = Math.atan2(Math.sin(pente), Math.cos(pente) * Math.cos((angle * Math.PI) / 180));
@@ -489,7 +506,7 @@ const Morphose: React.FC<{ t: number }> = ({ t }) => {
   if (t < MORPHOSE[0] || t >= MORPHOSE[1]) return null;
   const e = enDouceur(entre(t, MORPHOSE[0], MORPHOSE[1], 0, 1, (n) => n));
   const v = ecranVol(MORPHOSE[1]);
-  const carte = [[-33, -19], [33, -19], [33, 19], [-33, 19]].map(([a, b]) => [960 + a, 540 + b]);
+  const carte = [[-33, -19], [33, -19], [33, 19], [-33, 19]].map(([a, b]) => [CX() + a, CY() + b]);
   const tri = [[-1, -1.9], [0, -1.01], [1, -0.12], [-1, -0.12]].map(([a, b]) => {
     const c = Math.cos(v.rot), sn = Math.sin(v.rot);
     return [v.x + (a * c - b * sn) * v.s, v.y + (a * sn + b * c) * v.s];
@@ -507,10 +524,12 @@ const Morphose: React.FC<{ t: number }> = ({ t }) => {
 // « Plan d'action » (position à l'écran calculée avec la caméra de la scène 4 : centre 610 x 540, zoom 1,3).
 const CIBLE_PLAN = { x: 960 + (206 + 15 - 610) * 1.3, y: 540 + (230 - 540) * 1.3 };
 export const PieceTransit: React.FC<{ t: number }> = ({ t }) => {
+  const { v } = useFormat();
+  V = v;
   if (t < DEPART_SAUT || t >= ATTERRISSAGE) return null;
   const c = camera(DEPART_SAUT, clesTableau(DEPART_SAUT));
   const [ax, ay] = posPiece(DEPART_SAUT);
-  const depart = { x: 960 + (ax - c.x) * c.z, y: 540 + (ay - c.y) * c.z };
+  const depart = { x: CX() + (ax - c.x) * c.z, y: CY() + (ay - c.y) * c.z };
   const poussee = entre(t, POUSSEE[0], POUSSEE[1], 0, 1, enDouceur);
   // La cible arrive avec la scène 4, qui entre par la droite.
   const cible = { x: CIBLE_PLAN.x + (1 - poussee) * 1920, y: CIBLE_PLAN.y };
@@ -530,11 +549,13 @@ export const PieceTransit: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const Scene3: React.FC<{ t: number }> = ({ t }) => {
+  const { L, H, v } = useFormat();
+  V = v;
   if (t < 20.05 || t > POUSSEE[1]) return null;
   const entree = entre(t, 20.05, 20.6, 1, 0, (n) => 1 - Math.pow(1 - n, 3));
   const poussee = entre(t, POUSSEE[0], POUSSEE[1], 0, 1, enDouceur);
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translate(${-poussee * 1920}px, ${entree * 1100}px)` }}>
+    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translate(${-poussee * L}px, ${entree * (H + 20)}px)` }}>
       <Mur t={t} />
       {/* La frise basculée : vue en rase-mottes, puis la feuille se redresse face à nous. */}
       <div style={{ position: "absolute", inset: 0, perspective: `${PERSPECTIVE}px`, perspectiveOrigin: `${960 - DECALAGE_VOL}px 540px`, clipPath: t < REVELATION[1] ? `circle(${entre(t, REVELATION[0], REVELATION[1], 0, 2300, (n) => n * n * n)}px at ${ecranVol(DEBUT_VOL).x}px ${ecranVol(DEBUT_VOL).y}px)` : undefined }}>
