@@ -514,7 +514,7 @@ const Morphose: React.FC<{ t: number }> = ({ t }) => {
   const pts = carte.map(([a, b], i) => `${a + (tri[i][0] - a) * e},${b + (tri[i][1] - b) * e}`).join(" ");
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-      <polygon points={pts} fill={e < 0.5 ? C.beurrePale : C.beurre} stroke={C.beurre} strokeWidth={4 + (0.34 * v.s - 4) * e} strokeLinejoin="round" />
+      <polygon points={pts} fill={e < 0.5 ? C.beurrePale : C.beurre} stroke={C.beurre} strokeWidth={4 + (0.5 * v.s - 4) * e} strokeLinejoin="round" />
     </svg>
   );
 };

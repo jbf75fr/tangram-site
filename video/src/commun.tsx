@@ -125,13 +125,31 @@ export const PIECES_LOGO: { points: string; d: string; couleur: string }[] = [
   { points: "0,32 8,24 24,24 16,32", d: "M4.8 32 Q0 32 3.39 28.61 L4.61 27.39 Q8 24 12.8 24 L19.2 24 Q24 24 20.61 27.39 L19.39 28.61 Q16 32 11.2 32 Z", couleur: C.beurre },
 ];
 
+// Polygone aux coins arrondis, comme les pièces du logo : chaque sommet est remplacé par une courbe
+// qui commence et finit à une distance r de lui sur ses deux côtés.
+export const arrondi = (pts: [number, number][], r: number) => {
+  const n = pts.length;
+  const coin = (i: number) => {
+    const [x, y] = pts[i];
+    const vers = (j: number) => {
+      const [a, b] = pts[(j + n) % n];
+      const l = Math.hypot(a - x, b - y);
+      const k = Math.min(r, l / 2) / l;
+      return [x + (a - x) * k, y + (b - y) * k];
+    };
+    return { avant: vers(i - 1), apres: vers(i + 1), x, y };
+  };
+  const cs = pts.map((_, i) => coin(i));
+  return cs.map((c, i) => `${i ? "L" : "M"}${c.avant[0]} ${c.avant[1]} Q${c.x} ${c.y} ${c.apres[0]} ${c.apres[1]}`).join(" ") + " Z";
+};
+
 // La pièce du parcours (le « wagon ») : triangle du logo aux coins arrondis, avec une ombre douce
 // et un reflet, dessiné dans un repère où il mesure 2 de large (à mettre à l'échelle par le parent).
 export const Wagon: React.FC = () => (
   <g>
-    <polygon points="-0.92,0.1 1.08,0.1 -0.92,-1.68" transform="translate(0.06 0.16)" fill={C.encre} opacity={0.16} stroke={C.encre} strokeOpacity={0.16} strokeWidth={0.34} strokeLinejoin="round" />
-    <polygon points="-0.92,-0.2 0.92,-0.2 -0.92,-1.78" fill={C.beurre} stroke={C.beurre} strokeWidth={0.34} strokeLinejoin="round" />
-    <polygon points="-0.62,-0.62 -0.08,-0.62 -0.62,-1.1" fill={C.blanc} opacity={0.45} stroke={C.blanc} strokeOpacity={0.45} strokeWidth={0.12} strokeLinejoin="round" />
+    <path d={arrondi([[-0.92, 0.1], [1.08, 0.1], [-0.92, -1.68]], 0.36)} transform="translate(0.06 0.16)" fill={C.encre} opacity={0.16} />
+    <path d={arrondi([[-0.92, -0.2], [0.92, -0.2], [-0.92, -1.78]], 0.36)} fill={C.beurre} />
+    <path d={arrondi([[-0.62, -0.62], [-0.08, -0.62], [-0.62, -1.1]], 0.1)} fill={C.blanc} opacity={0.45} />
   </g>
 );
 
@@ -152,7 +170,7 @@ export const Marque: React.FC<{ taille: number }> = ({ taille }) => (
 // Petit triangle de tangram, utilisé comme pastille dans les étiquettes.
 export const Triangle: React.FC<{ couleur: string; taille?: number; rotation?: number }> = ({ couleur, taille = 26, rotation = 0 }) => (
   <svg width={taille} height={taille} viewBox="0 0 32 32" style={{ transform: `rotate(${rotation}deg)`, flex: "none" }}>
-    <polygon points="0,0 32,0 0,32" fill={couleur} />
+    <path d={arrondi([[0, 0], [32, 0], [0, 32]], 5)} fill={couleur} />
   </svg>
 );
 
