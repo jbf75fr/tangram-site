@@ -169,9 +169,9 @@ export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedi
             // La pièce se forme à l'arrivée de son groupe de commentaires (voir Retours).
             const a = ressort(t, POSES[i] - 0.05, 12);
             return (
-              <polygon
+              <path
                 key={i}
-                points={p.points}
+                d={p.d}
                 fill={p.couleur}
                 stroke={C.fond}
                 strokeWidth={0.9}

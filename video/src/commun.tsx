@@ -113,14 +113,16 @@ export const Curseur: React.FC<{ x: number; y: number; appui?: boolean; opacite?
 );
 
 // Les sept pièces du logo, sur une grille de 32 (voir favicon.svg du site).
-export const PIECES_LOGO: { points: string; couleur: string }[] = [
-  { points: "0,0 32,0 16,16", couleur: C.beurre },
-  { points: "0,0 16,16 0,32", couleur: C.encre },
-  { points: "32,16 32,32 16,32", couleur: C.encre },
-  { points: "32,0 32,16 24,8", couleur: C.iris },
-  { points: "16,16 24,24 8,24", couleur: C.iris },
-  { points: "16,16 24,8 32,16 24,24", couleur: C.beurrePale },
-  { points: "0,32 8,24 24,24 16,32", couleur: C.beurre },
+// Logo aux coins arrondis (même dessin que components/Logo.tsx de l'application) : d est le tracé
+// arrondi, points garde les sommets d'origine pour calculer le centre de chaque pièce.
+export const PIECES_LOGO: { points: string; d: string; couleur: string }[] = [
+  { points: "0,0 32,0 16,16", d: "M3.39 3.39 Q0 0 4.8 0 L27.2 0 Q32 0 28.61 3.39 L19.39 12.61 Q16 16 12.61 12.61 Z", couleur: C.beurre },
+  { points: "0,0 16,16 0,32", d: "M0 4.8 Q0 0 3.39 3.39 L12.61 12.61 Q16 16 12.61 19.39 L3.39 28.61 Q0 32 0 27.2 Z", couleur: C.encre },
+  { points: "32,16 32,32 16,32", d: "M28.61 19.39 Q32 16 32 20.8 L32 27.2 Q32 32 27.2 32 L20.8 32 Q16 32 19.39 28.61 Z", couleur: C.encre },
+  { points: "32,0 32,16 24,8", d: "M28.61 3.39 Q32 0 32 4.8 L32 11.2 Q32 16 28.61 12.61 L27.39 11.39 Q24 8 27.39 4.61 Z", couleur: C.iris },
+  { points: "16,16 24,24 8,24", d: "M12.61 19.39 Q16 16 19.39 19.39 L20.61 20.61 Q24 24 19.2 24 L12.8 24 Q8 24 11.39 20.61 Z", couleur: C.iris },
+  { points: "16,16 24,8 32,16 24,24", d: "M19.39 19.39 Q16 16 19.39 12.61 L20.61 11.39 Q24 8 27.39 11.39 L28.61 12.61 Q32 16 28.61 19.39 L27.39 20.61 Q24 24 20.61 20.61 Z", couleur: C.beurrePale },
+  { points: "0,32 8,24 24,24 16,32", d: "M4.8 32 Q0 32 3.39 28.61 L4.61 27.39 Q8 24 12.8 24 L19.2 24 Q24 24 20.61 27.39 L19.39 28.61 Q16 32 11.2 32 Z", couleur: C.beurre },
 ];
 
 // La pièce du parcours (le « wagon ») : triangle du logo aux coins arrondis, avec une ombre douce
@@ -136,7 +138,7 @@ export const Wagon: React.FC = () => (
 export const Logo: React.FC<{ taille: number; contour?: string }> = ({ taille, contour = C.blanc }) => (
   <svg width={taille} height={taille} viewBox="-1 -1 34 34">
     {PIECES_LOGO.map((p, i) => (
-      <polygon key={i} points={p.points} fill={p.couleur} stroke={contour} strokeWidth={1.1} strokeLinejoin="round" />
+      <path key={i} d={p.d} fill={p.couleur} stroke={contour} strokeWidth={1.1} strokeLinejoin="round" />
     ))}
   </svg>
 );

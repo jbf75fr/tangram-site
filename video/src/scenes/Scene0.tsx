@@ -56,8 +56,8 @@ export const Scene0: React.FC<{ t: number }> = ({ t }) => {
           const r = (hasard(i + 60) - 0.5) * 540;
           return (
             <g key={i} transform={`translate(${Math.cos(angle) * 70 * (1 - a)} ${Math.sin(angle) * 50 * (1 - a)})`} opacity={Math.min(1, a * 3)}>
-              <polygon
-                points={p.points}
+              <path
+                d={p.d}
                 fill={p.couleur}
                 stroke={C.fond}
                 strokeWidth={0.9}
