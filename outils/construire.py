@@ -160,14 +160,15 @@ def formulaire(corps):
     """Formulaire de demande d'essai : envoi vers /api/contact."""
     if '<form ' not in corps:
         return corps
-    corps = corps.replace('<form style=', '<form action="/api/contact" method="post" data-contact="" style=', 1)
+    corps = corps.replace('<form ', '<form action="/api/contact" method="post" data-contact="" ', 1)
     for champ in ('name="nom"', 'name="email"', 'name="organisation"'):
         corps = corps.replace(f'<input type="text" {champ}', f'<input type="text" {champ} required', 1)
         corps = corps.replace(f'<input type="email" {champ}', f'<input type="email" {champ} required', 1)
     # Champ piège invisible : un robot le remplit, une personne ne le voit pas.
     piege = ('<label aria-hidden="true" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;">'
              'Ne pas remplir<input type="text" name="site_web" tabindex="-1" autocomplete="off"></label>')
-    corps = corps.replace('<label ', piege + '<label ', 1)
+    i = corps.index('<label ', corps.index('<form '))
+    corps = corps[:i] + piege + corps[i:]
     corps = corps.replace('</form>', '<p data-contact-message="" role="status" aria-live="polite" '
                           'style="grid-column: 1 / -1; margin: 0; font-weight: 600;"></p>\n</form>', 1)
     return corps
@@ -250,7 +251,7 @@ def ariane(nom):
     chemin, _, _, libelle = PAGES[nom]
     elements = [{'@type': 'ListItem', 'position': 1, 'name': 'Accueil', 'item': SITE + '/'}]
     if nom in SECTEURS:
-        elements.append({'@type': 'ListItem', 'position': 2, 'name': 'Secteurs', 'item': SITE + '/#pour-qui'})
+        elements.append({'@type': 'ListItem', 'position': 2, 'name': 'Secteurs', 'item': SITE + '/'})
     elements.append({'@type': 'ListItem', 'position': len(elements) + 1, 'name': libelle, 'item': SITE + chemin})
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': elements}
 
@@ -277,13 +278,93 @@ POLICE = ("@font-face{font-family:'Figtree';font-style:normal;font-weight:300 90
           "U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}\n")
 
 
+# Styles communs à toutes les pages : en-tête (menus Secteurs et téléphone), pied de page, focus clavier.
+COMMUN = (RESSOURCES / 'commun.css').read_text(encoding='utf-8')
+
+# Adaptation au téléphone. La maquette est dessinée pour un ordinateur, en styles écrits sur chaque élément :
+# ces règles en déduisent la version étroite (une colonne, marges et titres réduits), écrite en classes
+# appliquées sous 900 px de large. Les cas particuliers d'une page vont dans son bloc <style>.
+LARGE = 900
+POLICE_ETROITE = {76: 40, 72: 40, 68: 38, 64: 38, 60: 36, 56: 34, 52: 32, 48: 30, 44: 28, 40: 28, 36: 26, 32: 24, 30: 24}
+
+
+def declarations(style):
+    d = {}
+    for morceau in style.split(';'):
+        if ':' in morceau:
+            k, v = morceau.split(':', 1)
+            d[k.strip()] = v.strip()
+    return d
+
+
+def style_etroit(s):
+    def piste(t):  # garde les grilles « icône + texte »
+        pistes = re.findall(r'repeat\([^)]*\)|\S+', t)
+        fixes = [int(x[:-2]) for x in pistes if re.fullmatch(r'\d+px', x)]
+        souples = [x for x in pistes if re.fullmatch(r'[\d.]*fr|auto|min-content|max-content', x)]
+        if fixes and len(fixes) + len(souples) == len(pistes) and souples and sum(fixes) <= 200:
+            return t
+        return '1fr'
+    s = re.sub(r'grid-template-columns: ([^;]+)', lambda m: 'grid-template-columns: ' + piste(m.group(1)), s)
+
+    def marge(m):
+        v = m.group(1).split()
+        px = [int(x[:-2]) if x.endswith('px') else (0 if x == '0' else x) for x in v]
+        px = {1: px * 4, 2: px * 2, 3: px + px[1:2], 4: px}[len(px)]
+        if not all(isinstance(x, int) for x in px):
+            return m.group(0)
+        h = lambda x: 16 if x >= 40 else min(x, 24)
+        vv = lambda x: 64 if x >= 100 else (40 if x >= 72 else x)
+        return f'padding: {vv(px[0])}px {h(px[1])}px {vv(px[2])}px {h(px[3])}px'
+    s = re.sub(r'(?<![-\w])padding: ([^;]+)', marge, s)
+    s = re.sub(r'padding-(top|bottom): (\d+)px', lambda m: f'padding-{m.group(1)}: {64 if int(m.group(2)) >= 100 else (40 if int(m.group(2)) >= 72 else m.group(2))}px', s)
+    s = re.sub(r'margin: (\d+)px auto 0', lambda m: f'margin: {min(int(m.group(1)), 40)}px auto 0', s)
+    s = re.sub(r'font-size: (\d+)px', lambda m: f'font-size: {POLICE_ETROITE.get(int(m.group(1)), int(m.group(1)))}px', s)
+    if re.search(r'justify-content: space-between', s) and 'flex-wrap' not in s:
+        s = s.replace('display: flex;', 'display: flex; flex-wrap: wrap;')
+    s = s.replace('justify-content: flex-end', 'justify-content: flex-start')
+    s = re.sub(r'(?<![-\w])gap: (\d+)px( (\d+)px)?', lambda m: f'gap: {min(int(m.group(1)), 28)}px' + (f' {min(int(m.group(3)), 28)}px' if m.group(2) else ''), s)
+    s = s.replace('position: sticky;', 'position: static;')
+    if re.match(r'position: absolute; top: \d+px; left: \d+px; right: \d+px; height: 2px;', s):
+        s += '; display: none'  # filet horizontal qui relie des étapes : les étapes passent en colonne
+    s = re.sub(r'height: (\d+)px; object-fit', lambda m: f'height: {min(int(m.group(1)), 240)}px; object-fit', s)
+    s = re.sub(r'(?<![-\w])width: (\d+)px', lambda m: 'width: 100%' if int(m.group(1)) > 340 else m.group(0), s)
+    s = re.sub(r'border-radius: (2[4-9]|3\d)px', 'border-radius: 22px', s)
+    return s
+
+
+def adapter_etroit(corps):
+    regles = {}
+
+    def balise(m):
+        tag = m.group(0)
+        st = re.search(r' style="([^"]*)"', tag)
+        if not st:
+            return tag
+        avant = declarations(st.group(1))
+        apres = declarations(style_etroit(st.group(1)))
+        change = {k: v for k, v in apres.items() if avant.get(k) != v}
+        change.update({k: 'none' if k.startswith('max-') else 'auto' for k in avant if k not in apres})
+        if not change:
+            return tag
+        css = ';'.join(f'{k}:{v} !important' for k, v in change.items())
+        nom = 'e' + hashlib.md5(css.encode()).hexdigest()[:6]
+        regles[nom] = css
+        if ' class="' in tag:
+            return tag.replace(' class="', f' class="{nom} ', 1)
+        return tag.replace(' style="', f' class="{nom}" style="', 1)
+    corps = re.sub(r'<[a-zA-Z][^>]*\sstyle="[^"]*"[^>]*>', balise, corps)
+    css = ''.join(f'.{k}{{{v}}}' for k, v in sorted(regles.items()))
+    return corps, f'@media (max-width: {LARGE - 1}px){{{css}}}'
+
+
 def styles(helmet):
     m = re.search(r'<style>(.*?)</style>', helmet, re.S)
     reste = re.sub(r'<style>.*?</style>', '', helmet, flags=re.S)
     reste = re.sub(r'<link [^>]*fonts\.(googleapis|gstatic)\.com[^>]*>', '', reste)
     if reste.strip():
         raise SystemExit('Élément inattendu dans <helmet> : ' + reste.strip()[:200])
-    return POLICE + m.group(1).strip()
+    return POLICE + COMMUN + m.group(1).strip()
 
 
 def tete(nom, titre, description, chemin, css, ld, indexer=True):
@@ -307,12 +388,12 @@ def tete(nom, titre, description, chemin, css, ld, indexer=True):
 <meta property="og:image" content="{SITE}/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="tangram.cx : vos clients vous parlent, passez à l'action.">
+<meta property="og:image:alt" content="tangram.cx : vos clients vous parlent, agissez au bon endroit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1e1033">
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 {css}
@@ -330,11 +411,15 @@ def lire_page(nom):
     corps = corps.replace('ref="{{poserRacine}}"', 'id="racine"')
     corps = comparateur(corps)
     corps = video(corps)
+    corps = re.sub(r'(src|poster)="video/([\w.-]+)"', lambda m: f'{m.group(1)}="/video/{m.group(2)}?v=' +
+                   hashlib.md5((MAQUETTE / 'video' / m.group(2)).read_bytes()).hexdigest()[:8] + '"', corps)
     if '{{' in corps:
         raise SystemExit(f'{nom} : valeur de la maquette non remplacée : ' + re.search(r'.{60}\{\{.{60}', corps).group(0))
     if 'claudeusercontent' in corps:
         raise SystemExit(f'{nom} : lien vers l\'éditeur de la maquette')
-    return styles(helmet), remplacer_liens(corps)
+    corps, etroit = adapter_etroit(corps)
+    # Styles propres à la page après les règles automatiques : ils peuvent les corriger.
+    return etroit + '\n' + styles(helmet), remplacer_liens(corps)
 
 
 def verifier(nom, page):
@@ -353,22 +438,13 @@ def verifier(nom, page):
             raise SystemExit(f'{nom} : image sans texte alternatif')
 
 
-def page_introuvable(css_modele, corps_modele):
-    """Page 404 : le cadre (en-tête, pied) d'une page existante, avec un message simple."""
-    debut = corps_modele.index('<main')
-    fin = corps_modele.index('</main>') + 7
-    principal = '''<main id="contenu">
-<section style="padding: 96px 24px 128px;">
-<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 20px;">
-<h1 style="margin: 0; font-family: Figtree, sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 64px); line-height: 1.04;">Cette page n'existe pas.</h1>
-<p style="margin: 0; font-size: 19px; color: #3a3350;">Elle a peut-être changé d'adresse. Vous cherchiez l'application ? Elle est sur <a href="https://app.tangram.cx">app.tangram.cx</a>.</p>
-<a href="/" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1e1033; color: #ffffff; font-weight: 600; text-decoration: none;">Retour à l'accueil</a>
-</div>
-</section>
-</main>'''
-    corps = corps_modele[:debut] + principal + corps_modele[fin:]
-    corps = corps.replace(' aria-current="page"', '')
-    return tete('404', "Page introuvable | tangram.cx", "Cette page n'existe pas.", '/404', css_modele, '', indexer=False) + corps + '\n</body>\n</html>\n'
+def page_introuvable():
+    """Page 404 : maquette/Introuvable.dc.html, non indexée et absente du plan du site."""
+    css, corps = lire_page('Introuvable')
+    page = tete('404', "Page introuvable | tangram.cx", "Cette page n'existe pas ou a changé d'adresse.", '/404', css, '',
+                indexer=False) + corps + '\n</body>\n</html>\n'
+    verifier('Introuvable', page)
+    return page
 
 
 def plan_du_site():
@@ -437,7 +513,6 @@ def principal():
         shutil.rmtree(SORTIE)
     SORTIE.mkdir()
     descriptions = {}
-    modele = None
     for nom, (chemin, titre, description, _) in PAGES.items():
         css, corps = lire_page(nom)
         corps = formulaire(photo_principale(corps))
@@ -447,9 +522,7 @@ def principal():
         f = fichier_sortie(chemin)
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(page, encoding='utf-8')
-        if nom == 'MentionsLegales':
-            modele = (css, corps)
-    (SORTIE / '404.html').write_text(page_introuvable(*modele), encoding='utf-8')
+    (SORTIE / '404.html').write_text(page_introuvable(), encoding='utf-8')
     (SORTIE / 'sitemap.xml').write_text(plan_du_site(), encoding='utf-8')
     (SORTIE / 'robots.txt').write_text(ROBOTS, encoding='utf-8')
     (SORTIE / 'llms.txt').write_text(llms(descriptions), encoding='utf-8')
