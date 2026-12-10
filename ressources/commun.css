@@ -56,3 +56,14 @@ body:has(.menu-mob[open]){overflow:hidden}
 html{scroll-padding-top:76px}
 }
 @media (max-width: 1100px) and (min-width: 900px){.entete{padding:16px 24px}.nav-principale{gap:20px}.entete-actions{gap:14px}}
+
+/* Pied de page en colonnes */
+.pied-nav a:hover{color:#1e1033 !important}
+@media (max-width: 1099px){
+  .pied-grille{grid-template-columns:1fr !important;gap:40px !important}
+}
+@media (max-width: 899px){
+  .pied-nav{grid-template-columns:1fr 1fr !important;gap:32px 16px !important}
+  .pied-col-secteurs{grid-column:1/-1;grid-row:2}
+  .pied-secteurs{grid-template-columns:1fr 1fr !important;gap:10px 16px !important}
+}
