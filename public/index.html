@@ -100,6 +100,10 @@ html{scroll-padding-top:76px}
 @keyframes an-app{from{opacity:0;transform:translateY(8px)}}
 .anim-pret .an-app:not([data-vu]){animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.an-app{animation:none}}
+
+/* Taille d'affichage sur ordinateur (10/12/2026) : tout le site est rendu comme avec le zoom
+   du navigateur à 90 %, jugé plus lisible. La version téléphone (sous 900 px) ne change pas. */
+@media (min-width: 900px){html{zoom:.9}}
 body{margin:0;background:#ffffff}
 a{color:#1e1033}
 .grain{isolation:isolate}
