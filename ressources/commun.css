@@ -67,3 +67,9 @@ html{scroll-padding-top:76px}
   .pied-col-secteurs{grid-column:1/-1;grid-row:2}
   .pied-secteurs{grid-template-columns:1fr 1fr !important;gap:10px 16px !important}
 }
+
+/* Accueil : apparition des blocs au défilement (marqués par site.js, joués par animations()) */
+.an-app{animation:an-app 220ms cubic-bezier(.3,.7,.3,1) both}
+@keyframes an-app{from{opacity:0;transform:translateY(8px)}}
+.anim-pret .an-app:not([data-vu]){animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.an-app{animation:none}}
