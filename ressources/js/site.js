@@ -155,6 +155,21 @@ if (e.isIntersecting) lancer(); else v.pause();
 }, { threshold: 0.5 }).observe(v);
 }
 
-function demarrer() { animations(); comparateur(); formulaire(); video(); }
+// Menus de l'en-tête (Secteurs, téléphone) : se ferment après un choix, un clic ailleurs ou la touche Échap.
+function menus() {
+var ouverts = function () { return document.querySelectorAll('.menu-sect[open], .menu-mob[open]'); };
+var fermer = function (sauf) { ouverts().forEach(function (d) { if (d !== sauf) d.open = false; }); };
+document.addEventListener('click', function (e) {
+var menu = e.target.closest('.menu-sect, .menu-mob');
+if (!menu || e.target.closest('a')) fermer(menu && !e.target.closest('a') ? menu : null);
+});
+document.addEventListener('keydown', function (e) {
+if (e.key !== 'Escape') return;
+var d = document.querySelector('.menu-sect[open], .menu-mob[open]');
+if (d) { d.open = false; d.querySelector('summary').focus(); }
+});
+}
+
+function demarrer() { animations(); comparateur(); formulaire(); video(); menus(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
