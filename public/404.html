@@ -101,6 +101,10 @@ html{scroll-padding-top:76px}
 @keyframes an-app{from{opacity:0;transform:translateY(8px)}}
 .anim-pret .an-app:not([data-vu]){animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.an-app{animation:none}}
+
+/* Taille d'affichage sur ordinateur (10/12/2026) : tout le site est rendu comme avec le zoom
+   du navigateur à 90 %, jugé plus lisible. La version téléphone (sous 900 px) ne change pas. */
+@media (min-width: 900px){html{zoom:.9}}
 /* derive-halos */
 @keyframes derive-a{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4%,-3%) scale(1.06)}100%{transform:translate(-3%,2%) scale(.96)}}
 @keyframes derive-b{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-4%,3%) scale(.95)}100%{transform:translate(3%,-2%) scale(1.05)}}
