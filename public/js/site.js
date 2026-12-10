@@ -4,13 +4,29 @@
 (function () {
 'use strict';
 var etat = {};
+// Accueil : chaque bloc de section apparait en montant de 8 px. Les blocs poses cote a cote
+// (grille ou ligne) arrivent l'un apres l'autre, avec un leger decalage.
+function marquerApparitions(racine) {
+racine.querySelectorAll('main section').forEach((section) => {
+const conteneur = Array.from(section.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('aria-hidden'));
+if (!conteneur) return;
+Array.from(conteneur.children).forEach((bloc) => {
+const st = getComputedStyle(bloc);
+const enLigne = st.display === 'grid' || (st.display === 'flex' && !st.flexDirection.startsWith('column'));
+const morceaux = enLigne && bloc.children.length > 1 ? Array.from(bloc.children) : [bloc];
+morceaux.forEach((m, i) => { m.classList.add('an-app'); m.style.animationDelay = Math.min(i * 30, 80) + 'ms'; });
+});
+});
+}
+
 function animations() {
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 const racine = document.getElementById('racine');
 if (!racine) return;
 racine.classList.add('anim-pret');
-const scenes = Array.from(racine.querySelectorAll('.an-monte,.an-pop,.an-glisse,.an-barre,.an-trace,.ap-piece,.v2-piece,.il,.cb,.frise-defile,.v2-tri,.v2-ill,.v2-mod,.st,.ph'));
+if (racine.hasAttribute('data-apparitions')) marquerApparitions(racine);
+const scenes = Array.from(racine.querySelectorAll('.an-monte,.an-pop,.an-glisse,.an-barre,.an-trace,.ap-piece,.v2-piece,.il,.cb,.frise-defile,.v2-tri,.v2-ill,.v2-mod,.st,.ph,.an-app'));
 scenes.forEach((el) => el.setAttribute('data-scene', ''));
 const toutMontrer = () => scenes.forEach((el) => el.setAttribute('data-vu', ''));
 if (!('IntersectionObserver' in window) || !racine.getAnimations) { toutMontrer(); return; }
