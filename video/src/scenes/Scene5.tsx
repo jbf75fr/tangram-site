@@ -153,7 +153,7 @@ export const Scene5: React.FC<{ t: number; linkedin?: boolean }> = ({ t, linkedi
   const surEcran = (x: number, y: number) => [cx - taille / 2 + ((x + 1) * taille) / 34, cy - taille / 2 + ((y + 1) * taille) / 34];
 
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden" }}>
+    <AbsoluteFill style={{ fontFamily: POLICE, overflow: "hidden" }}>
       <Camera
         t={t}
         cles={[

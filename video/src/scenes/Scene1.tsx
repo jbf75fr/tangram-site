@@ -18,7 +18,8 @@ const CLES: Cle[] = [
   [5.8, 1160, 560, 0.95],
   [7.75, 1420, 560, 1.35],
   [8.05, 1520, 540, 1.6],
-  [8.7, 1520, 540, 45],
+  // Plongée dans la marge blanche de la tuile (au-dessus du logo) : l'écran devient blanc, comme le fond de la scène suivante.
+  [8.7, 1580, 425, 45],
 ];
 
 // Vertical (LinkedIn) : le CRM en haut, tangram.cx en dessous, la caméra descend de l'un à l'autre.
@@ -35,7 +36,7 @@ const CLES_V: Cle[] = [
   [5.8, 530, 900, 0.88],
   [7.75, 530, 1250, 1.35],
   [8.05, 530, 1250, 1.6],
-  [8.7, 530, 1250, 45],
+  [8.7, 530, 1135, 45],
 ];
 
 // Le carré d'enquête : centré en (960, 540), 900 x 660.

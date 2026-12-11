@@ -2,28 +2,31 @@ import React from "react";
 import { Easing, interpolate, spring } from "remotion";
 
 // Couleurs du site (identité « Nuit et beurre », mêmes valeurs que l'application).
+// Couleurs de la piste « Lumière » du site (10/12/2026) : fond très clair, textes secondaires,
+// filets et barres de tonalité repris de maquette/V2.dc.html.
 export const C = {
-  fond: "#f3f1fa",
+  fond: "#fbfaff",
   blanc: "#ffffff",
   encre: "#1e1033",
-  encreDouce: "#5b5170",
+  encreDouce: "#4a4260",
   gris: "#d9d5e3",
-  grisClair: "#ebe8f2",
+  grisClair: "#ebe9f4",
   iris: "#3a0ca3",
   irisPale: "#e6e0f7",
   beurre: "#ffe45c",
   beurrePale: "#fff3a6",
-  vert: "#2e9e5b",
+  vert: "#3fae6c",
   vertTexte: "#1c7a43",
   vertFond: "#e3f4ea",
-  rouge: "#e5584d",
+  rouge: "#e0574a",
   rougeTexte: "#b42318",
   rougeFond: "#fce6e3",
 };
 
 export const FPS = 30;
 export const POLICE = "Figtree, sans-serif";
-export const OMBRE = "0 24px 60px rgba(30,16,51,0.10), 0 4px 14px rgba(30,16,51,0.06)";
+// Cartes du site : ombre plus douce et filet clair.
+export const OMBRE = "0 18px 48px rgba(30,16,51,0.07), 0 2px 8px rgba(30,16,51,0.04)";
 
 export const doux = Easing.bezier(0.2, 0.7, 0.2, 1);
 
@@ -179,8 +182,10 @@ export const Carte: React.FC<{ style?: React.CSSProperties; children?: React.Rea
     style={{
       position: "absolute",
       background: C.blanc,
-      borderRadius: 28,
+      borderRadius: 32,
       boxShadow: OMBRE,
+      border: `1.5px solid ${C.grisClair}`,
+      boxSizing: "border-box",
       fontFamily: POLICE,
       color: C.encre,
       ...style,

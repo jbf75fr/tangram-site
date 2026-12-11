@@ -48,7 +48,7 @@ export const Scene0: React.FC<{ t: number }> = ({ t }) => {
   // Sortie : la question file vers le haut, l'enquête arrive par le bas (même geste qu'entre les scènes 2 et 3).
   const sortie = entre(t, 2.95, 3.3, 0, 1, (n) => n * n * n);
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, transform: `translateY(${-sortie * (H + 20)}px)` }}>
+    <AbsoluteFill style={{ fontFamily: POLICE, transform: `translateY(${-sortie * (H + 20)}px)` }}>
       <svg width={TAILLE} height={TAILLE} viewBox="-1 -1 34 34" style={{ position: "absolute", left: L / 2 - TAILLE / 2, top: v ? 330 : 250, overflow: "visible" }}>
         {PIECES_LOGO.map((p, i) => {
           const a = ressort(t, 0.02 + i * 0.05, 13);

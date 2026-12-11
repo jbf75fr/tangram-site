@@ -26,7 +26,8 @@ export const SousTitres: React.FC<{ t: number }> = ({ t }) => {
   if (!s) return null;
   const a = ressort(t, s.debut, 14);
   const sortie = entre(t, s.fin - 0.12, s.fin, 1, 0);
-  const sombre = t > 8.65 && t < 20.3;
+  // Plus de scène sur fond nuit depuis la piste « Lumière » : phrases toujours en encre.
+  const sombre = false;
   return (
     <div style={{ position: "absolute", left: v ? 60 : 0, right: v ? 60 : 0, bottom: v ? 90 : 58, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
       <div

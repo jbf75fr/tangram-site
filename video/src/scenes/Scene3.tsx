@@ -557,7 +557,8 @@ export const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const entree = entre(t, 20.05, 20.6, 1, 0, (n) => 1 - Math.pow(1 - n, 3));
   const poussee = entre(t, POUSSEE[0], POUSSEE[1], 0, 1, enDouceur);
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translate(${-poussee * L}px, ${entree * (H + 20)}px)` }}>
+    <AbsoluteFill style={{ fontFamily: POLICE, overflow: "hidden", // Fond plein tant que la scène monte par-dessus l'analyse sur fond nuit, puis les halos du fond général.
+      background: `rgba(251,250,255,${1 - entre(t, 20.7, 21.5, 0, 1)})`, transform: `translate(${-poussee * L}px, ${entree * (H + 20)}px)` }}>
       <Mur t={t} />
       {/* La frise basculée : vue en rase-mottes, puis la feuille se redresse face à nous. */}
       <div style={{ position: "absolute", inset: 0, perspective: `${PERSPECTIVE}px`, perspectiveOrigin: `${960 - DECALAGE_VOL}px 540px`, clipPath: t < REVELATION[1] ? `circle(${entre(t, REVELATION[0], REVELATION[1], 0, 2300, (n) => n * n * n)}px at ${ecranVol(DEBUT_VOL).x}px ${ecranVol(DEBUT_VOL).y}px)` : undefined }}>
