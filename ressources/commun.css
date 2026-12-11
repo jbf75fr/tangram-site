@@ -7,7 +7,7 @@ img,video,svg{max-width:100%}
 @keyframes entete-ombre{from{box-shadow:0 1px 0 rgba(30,16,51,0)}to{box-shadow:0 1px 0 #ebe9f4,0 8px 24px rgba(30,16,51,.06)}}
 @supports (animation-timeline: scroll()){.entete{animation:entete-ombre linear both;animation-timeline:scroll();animation-range:0 60px}}
 .entete-ligne{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.entete-logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-0.01em;color:#1e1033}
+.entete-logo{display:flex;flex-shrink:0;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-0.01em;color:#1e1033}
 .nav-principale{display:flex;align-items:center;gap:32px;font-size:15px;font-weight:500}
 .nav-principale>a,.menu-sect>summary{color:#4a4260;text-decoration:none;padding:4px 0}
 .nav-principale>a:hover,.menu-sect>summary:hover{color:#1e1033}
@@ -16,6 +16,8 @@ img,video,svg{max-width:100%}
 .entete-connexion{font-size:15px;font-weight:600;color:#1e1033;text-underline-offset:4px}
 .entete-essai{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:#1e1033;text-decoration:none;font-size:15px;font-weight:600;color:#ffffff}
 .entete-essai:hover{background:#3a0ca3;color:#ffffff}
+.entete-contact{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #1e1033;text-decoration:none;font-size:15px;font-weight:600;color:#1e1033}
+.entete-contact:hover{border-color:#3a0ca3;color:#3a0ca3}
 /* Menu déroulant Secteurs */
 .menu-sect{position:relative}
 .menu-sect>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -47,15 +49,19 @@ img,video,svg{max-width:100%}
 .menu-mob-actions a{min-height:52px;font-size:16px}
 .menu-mob-actions .entete-essai{background:#ffe45c;color:#1e1033}
 .menu-mob-connexion{display:flex;align-items:center;justify-content:center;border-radius:999px;border:1.5px solid #1e1033;text-decoration:none;font-weight:600;color:#1e1033}
-@media (max-width: 899px){
-.entete{padding:12px 16px}
+/* En-tête : menu repliable jusqu'à 1023 px, la ligne complète (avec « Nous contacter ») ne tient pas en dessous */
+@media (max-width: 1023px){
 .entete .nav-principale,.entete .entete-actions{display:none}
 .menu-mob{display:block}
 body:has(.menu-mob[open]){overflow:hidden}
 .entete:has(.menu-mob[open]){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fbfaff}
+}
+@media (max-width: 899px){
+.entete{padding:12px 16px}
 html{scroll-padding-top:76px}
 }
-@media (max-width: 1100px) and (min-width: 900px){.entete{padding:16px 24px}.nav-principale{gap:20px}.entete-actions{gap:14px}}
+.nav-principale>a,.menu-sect>summary,.entete-actions a{white-space:nowrap}
+@media (max-width: 1100px) and (min-width: 900px){.entete{padding:16px 24px}.nav-principale{gap:18px}.entete-actions{gap:12px}.entete-logo{gap:8px;font-size:18px}.entete-actions .entete-contact,.entete-actions .entete-essai{padding:0 16px}}
 
 /* Pied de page en colonnes */
 .pied-nav a:hover{color:#1e1033 !important}
@@ -77,3 +83,4 @@ html{scroll-padding-top:76px}
 /* Taille d'affichage sur ordinateur (10/12/2026) : tout le site est rendu comme avec le zoom
    du navigateur à 90 %, jugé plus lisible. La version téléphone (sous 900 px) ne change pas. */
 @media (min-width: 900px){html{zoom:.9}}
+@media (max-width: 1023px) and (min-width: 900px){.entete{padding:12px 24px}}
