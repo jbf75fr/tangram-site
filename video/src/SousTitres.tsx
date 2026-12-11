@@ -1,5 +1,5 @@
 import React from "react";
-import { C, POLICE, entre, ressort } from "./commun";
+import { C, POLICE, entre, ressort, useFormat } from "./commun";
 
 // Sous-titres courts incrustés : la vidéo se comprend sans le son.
 // La fin de la scène 5 n'en a pas, son texte est déjà à l'écran.
@@ -21,17 +21,20 @@ export const SOUS_TITRES: { debut: number; fin: number; texte: string }[] = [
 ];
 
 export const SousTitres: React.FC<{ t: number }> = ({ t }) => {
+  const { v } = useFormat();
   const s = SOUS_TITRES.find((x) => t >= x.debut && t < x.fin);
   if (!s) return null;
   const a = ressort(t, s.debut, 14);
   const sortie = entre(t, s.fin - 0.12, s.fin, 1, 0);
   const sombre = t > 8.65 && t < 20.3;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 58, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: v ? 60 : 0, right: v ? 60 : 0, bottom: v ? 90 : 58, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
       <div
         style={{
           fontFamily: POLICE,
-          fontSize: 46,
+          fontSize: v ? 50 : 46,
+          textAlign: "center",
+          lineHeight: 1.2,
           fontWeight: 800,
           letterSpacing: -0.5,
           padding: "16px 34px",
