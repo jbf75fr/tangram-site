@@ -204,7 +204,7 @@ LOGICIEL = {
     'description': "Analyse par IA des commentaires d'enquêtes de satisfaction, d'avis en ligne et de réclamations : "
                    "classement par thème, tonalité et émotion, croisements, personas, risque de départ, leviers d'amélioration, chiffre d'affaires à risque, plan d'action et alertes.",
     'inLanguage': 'fr', 'publisher': {'@id': SITE + '/#organisation'},
-    'featureList': ["Collecte automatique des réponses depuis vos outils d'enquête et votre CRM",
+    'featureList': ["Réception automatique des exports de vos outils d'enquête et de votre CRM, ou dépôt de fichier",
                     'Classement des commentaires par thème, sous-thème, tonalité et émotion',
                     'Score net par sujet et suivi dans le temps',
                     'Croisement des sujets avec vos données (région, canal, profil)',
@@ -473,7 +473,7 @@ def llms(descriptions):
               "des indicateurs suivis dans le temps et aide à décider des actions à mener.", '',
               "Points clés :",
               "- Les chiffres affichés sont calculés, jamais rédigés par l'IA : l'IA classe, le calcul compte.",
-              "- Les réponses arrivent automatiquement depuis les outils d'enquête et le CRM, ou par simple dépôt de fichier.",
+              "- Les réponses arrivent par l'export automatique des outils d'enquête et du CRM, ou par simple dépôt de fichier.",
               "- Fonctionnalités : classement par thème, sous-thème, tonalité et émotion ; score net par sujet ; croisements "
               "avec les données de l'enquête ; personas ; repérage des clients sur le départ ; leviers d'amélioration (points de note à gagner sujet par sujet) et chiffre d'affaires à risque ; suggestions des clients repérées et "
               "regroupées par famille ; idées d'actions et plan d'action ; alertes par e-mail.",
