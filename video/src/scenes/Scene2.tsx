@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Cle, POLICE, Triangle, entre, ressort, secousse } from "../commun";
+import { C, Camera, Cle, POLICE, Triangle, entre, ressort, secousse, useFormat } from "../commun";
 
 // Scène 2 (9 à 21 s), sur fond nuit : le commentaire est lu en entier et décortiqué.
 type Morceau = { texte: string; surligne?: { fond: string; couleur: string; debut: number } };
@@ -37,7 +37,19 @@ const CLES: Cle[] = [
   [19.5, 990, 540, 1.05],
 ];
 
+// Vertical : les étiquettes se rangent sous le commentaire, sur deux colonnes.
+const CLES_V: Cle[] = [
+  [8.7, 620, 470, 1.02],
+  [9.7, 620, 470, 1.0],
+  [11.4, 620, 480, 1.02],
+  [12.95, 620, 480, 1.02],
+  [13.45, 620, 770, 0.96],
+  [18.9, 620, 770, 0.98],
+  [19.5, 620, 770, 0.98],
+];
+
 export const Scene2: React.FC<{ t: number }> = ({ t }) => {
+  const { H, v } = useFormat();
   if (t < 8.65 || t > 20.75) return null;
   const lu = entre(t, 10.4, 11.9, 0, TOTAL, (n) => n);
   // Sortie : la scène file vers le haut.
@@ -47,8 +59,8 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
 
   return (
     <AbsoluteFill style={{ background: C.encre, fontFamily: POLICE, overflow: "hidden", opacity: entre(t, 8.65, 8.75, 0, 1) }}>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${-sortie * 1100}px)` }}>
-        <Camera t={t} cles={CLES} extra={secousse(t, ETIQUETTES.map((e) => e.debut + 0.2), 0.02)}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${-sortie * (H + 20)}px)` }}>
+        <Camera t={t} cles={v ? CLES_V : CLES} extra={secousse(t, ETIQUETTES.map((e) => e.debut + 0.2), 0.02)}>
           <div style={{ position: "absolute", left: 150, top: 300, width: 940 }}>
             <div
               style={{
@@ -117,8 +129,8 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
           {ETIQUETTES.map((e, i) => {
             const a = ressort(t, e.debut, 13);
             const vol = entre(t, e.debut, e.debut + 0.35, 0, 1);
-            const xFinal = 1200;
-            const yFinal = 160 + i * 156;
+            const xFinal = v ? 150 + (i % 2) * 480 : 1200;
+            const yFinal = v ? 800 + Math.floor(i / 2) * 150 : 160 + i * 156;
             const x = e.de[0] + (xFinal - e.de[0]) * vol;
             const y = e.de[1] + (yFinal - e.de[1]) * vol;
             return (
@@ -128,7 +140,7 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
                   position: "absolute",
                   left: x,
                   top: y,
-                  width: 600,
+                  width: v ? 460 : 600,
                   height: 128,
                   borderRadius: 24,
                   background: e.fond,

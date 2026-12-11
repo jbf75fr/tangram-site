@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { C, FPS, entre } from "./commun";
+import { C, FPS, entre, useFormat } from "./commun";
 import { Scene0 } from "./scenes/Scene0";
 import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
@@ -75,13 +75,15 @@ const BRUITS: [number, string, number][] = [
   [48.55, "clic", 0.55],
 ];
 
-export const Introduction: React.FC = () => {
+// linkedin : version du post LinkedIn (légendes sous l'image, fin sans bouton à cliquer).
+export const Introduction: React.FC<{ linkedin?: boolean }> = ({ linkedin = false }) => {
+  const { H } = useFormat();
   const t = useCurrentFrame() / FPS;
   const s = t - DECALAGE;
   return (
     <AbsoluteFill style={{ background: C.fond }}>
       {s > -0.1 && (
-        <AbsoluteFill style={{ transform: `translateY(${entre(t, 2.95, 3.3, 1, 0, (n) => 1 - Math.pow(1 - n, 3)) * 1100}px)` }}>
+        <AbsoluteFill style={{ transform: `translateY(${entre(t, 2.95, 3.3, 1, 0, (n) => 1 - Math.pow(1 - n, 3)) * (H + 20)}px)` }}>
           <Scene1 t={s} />
         </AbsoluteFill>
       )}
@@ -89,12 +91,12 @@ export const Introduction: React.FC = () => {
       <Scene3 t={s} />
       <Scene4 t={s} />
       <PieceTransit t={s} />
-      <Scene5 t={s - FIN_DECALAGE} />
+      <Scene5 t={s - FIN_DECALAGE} linkedin={linkedin} />
       <Scene0 t={t} />
       <SousTitres t={s} />
       <Audio src={staticFile("musique.mp3")} volume={volumeMusique} />
       <Audio src={staticFile("voix-off.mp3")} />
-      {[...BRUITS_ACCUEIL, ...BRUITS.map(([d, n, v]) => [d + DECALAGE + (d >= APRES ? FIN_DECALAGE : 0), n, v] as [number, string, number]), [EXPERT + DECALAGE, "pop", 0.35] as [number, string, number]].map(([debut, son, volume], i) => (
+      {[...BRUITS_ACCUEIL, ...BRUITS.filter(([d]) => !(linkedin && d === 48.55)).map(([d, n, v]) => [d + DECALAGE + (d >= APRES ? FIN_DECALAGE : 0), n, v] as [number, string, number]), [EXPERT + DECALAGE, "pop", 0.35] as [number, string, number]].map(([debut, son, volume], i) => (
         <Sequence key={i} from={Math.round(debut * FPS)} layout="none">
           <Audio src={staticFile(`sons/${son}.mp3`)} volume={volume} endAt={son === "frappe" ? Math.round(1.4 * FPS) : undefined} />
         </Sequence>

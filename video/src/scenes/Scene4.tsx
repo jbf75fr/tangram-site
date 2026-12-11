@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Carte, Cle, Curseur, POLICE, entre, ressort, secousse, signe, Wagon } from "../commun";
+import { C, Camera, Carte, Cle, Curseur, POLICE, entre, ressort, secousse, signe, Wagon, useFormat } from "../commun";
 import { ATTERRISSAGE, POUSSEE } from "./Scene3";
 
 // Scène 4 (30 à 42 s) : l'équipe agit, mesure l'effet, partage, et l'expert tangram.cx l'accompagne.
@@ -46,7 +46,27 @@ const CLES: Cle[] = [
   [41.78, 960, 540, 0.05],
 ];
 
+// Vertical : le rapport, les équipes et l'expert se rangent sous le plan d'action ; la caméra descend.
+const CLES_V: Cle[] = [
+  [30.0, 610, 540, 1.1],
+  [30.8, 610, 540, 1.1],
+  [32.0, 600, 640, 1.18],
+  [32.3, 600, 640, 1.2],
+  [33.2, 610, 580, 1.2],
+  [34.3, 610, 540, 1.15],
+  [34.8, 610, 1170, 1.15],
+  [38.2, 610, 1200, 1.14],
+  [38.75, 610, 1250, 1.15],
+  [41.45, 610, 1245, 1.13],
+  [41.78, 610, 1100, 0.05],
+];
+// Positions des cartes du partage selon le format (en vertical, sous le plan d'action).
+const RAPPORT_V = { left: 150, top: 1000 };
+const EQUIPE_V = (i: number) => 1060 + i * 140;
+const EXPERT_Y_V = 1060 + 3 * 140 + 10;
+
 export const Scene4: React.FC<{ t: number }> = ({ t }) => {
+  const { L, v } = useFormat();
   if (t < 29.95 || t > 41.78) return null;
   const clic = 32.3;
   const mesure = entre(t, clic + 0.1, clic + 0.8, 0, 1, (n) => 1 - Math.pow(1 - n, 3));
@@ -60,8 +80,8 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
   const expert = ressort(t, EXPERT, 11);
 
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translateX(${(1 - entre(t, POUSSEE[0], POUSSEE[1], 0, 1, (n) => (n < 0.5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2))) * 1920}px)` }}>
-      <Camera t={t} cles={CLES} extra={secousse(t, [clic, 33.15, ...EQUIPES.map((e) => e.debut), EXPERT], 0.025)}>
+    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translateX(${(1 - entre(t, POUSSEE[0], POUSSEE[1], 0, 1, (n) => (n < 0.5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2))) * L}px)` }}>
+      <Camera t={t} cles={v ? CLES_V : CLES} extra={secousse(t, [clic, 33.15, ...EQUIPES.map((e) => e.debut), EXPERT], 0.025)}>
         <Carte style={{ left: 150, top: 170, width: 920, height: 740, padding: "48px 56px", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 24, color: C.encreDouce, fontWeight: 700 }}>
             {/* La pièce de tangram du parcours, posée ici à l'atterrissage de son saut. */}
@@ -133,10 +153,10 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
 
         <Carte
           style={{
-            left: 1180,
-            top: 170,
+            left: v ? RAPPORT_V.left : 1180,
+            top: v ? RAPPORT_V.top : 170,
             width: 300,
-            height: 380,
+            height: v ? 520 : 380,
             padding: 34,
             boxSizing: "border-box",
             opacity: Math.min(1, rapport * 2),
@@ -158,18 +178,18 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
         {EQUIPES.map((e, i) => {
           const a = ressort(t, e.debut, 11);
           const trajet = entre(t, e.debut - 0.2, e.debut + 0.1, 0, 1);
-          const y = 600 + i * 115;
+          const y = v ? EQUIPE_V(i) : 600 + i * 115;
           return (
             <React.Fragment key={e.nom}>
-              <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-                <path d={`M1330,550 C1330,${y} 1400,${y} 1470,${y}`} fill="none" stroke={C.iris} strokeWidth={3} strokeDasharray="2 10" strokeLinecap="round" opacity={0.6 * trajet} />
+              <svg width={1920} height={1600} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+                <path d={v ? `M450,1260 C510,1260 510,${y} 570,${y}` : `M1330,550 C1330,${y} 1400,${y} 1470,${y}`} fill="none" stroke={C.iris} strokeWidth={3} strokeDasharray="2 10" strokeLinecap="round" opacity={0.6 * trajet} />
               </svg>
               <Carte
                 style={{
-                  left: 1480,
+                  left: v ? 580 : 1480,
                   top: y - 48,
-                  width: 330,
-                  height: 96,
+                  width: v ? 490 : 330,
+                  height: v ? 116 : 96,
                   borderRadius: 20,
                   display: "flex",
                   alignItems: "center",
@@ -181,22 +201,22 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
                 }}
               >
                 <div style={{ width: 54, height: 54, borderRadius: 27, background: e.couleur, color: C.blanc, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 800 }}>{e.initiales}</div>
-                <div style={{ fontSize: 26, fontWeight: 700, flex: 1 }}>{e.nom}</div>
+                <div style={{ fontSize: v ? 32 : 26, fontWeight: 700, flex: 1 }}>{e.nom}</div>
                 <div style={{ color: C.vert, fontSize: 30, fontWeight: 800, transform: `scale(${ressort(t, e.debut + 0.25, 8)})` }}>✓</div>
               </Carte>
             </React.Fragment>
           );
         })}
         {/* L'accompagnement humain : l'expert tangram.cx rejoint les équipes. */}
-        <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d={`M1330,550 C1330,${EXPERT_Y} 1390,${EXPERT_Y} 1450,${EXPERT_Y}`} fill="none" stroke={C.iris} strokeWidth={3} strokeDasharray="2 10" strokeLinecap="round" opacity={0.6 * entre(t, EXPERT - 0.2, EXPERT + 0.1, 0, 1)} />
+        <svg width={1920} height={1600} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          <path d={v ? `M450,1260 C510,1260 510,${EXPERT_Y_V} 570,${EXPERT_Y_V}` : `M1330,550 C1330,${EXPERT_Y} 1390,${EXPERT_Y} 1450,${EXPERT_Y}`} fill="none" stroke={C.iris} strokeWidth={3} strokeDasharray="2 10" strokeLinecap="round" opacity={0.6 * entre(t, EXPERT - 0.2, EXPERT + 0.1, 0, 1)} />
         </svg>
         <Carte
           style={{
-            left: 1460,
-            top: EXPERT_Y - 56,
-            width: 430,
-            height: 112,
+            left: v ? 580 : 1460,
+            top: (v ? EXPERT_Y_V : EXPERT_Y) - 56,
+            width: v ? 490 : 430,
+            height: v ? 130 : 112,
             borderRadius: 20,
             display: "flex",
             alignItems: "center",
@@ -215,7 +235,7 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
             <path d="M12,50 C14,38 46,38 48,50 Z" fill={C.beurre} />
           </svg>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 25, fontWeight: 800 }}>Expert tangram.cx</div>
+            <div style={{ fontSize: v ? 30 : 25, fontWeight: 800 }}>Expert tangram.cx</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, fontSize: 20, fontWeight: 700, color: C.iris, opacity: ressort(t, EXPERT + 0.9), transform: `translateY(${(1 - ressort(t, EXPERT + 0.9)) * 10}px)` }}>
               <svg width={20} height={20} viewBox="0 0 20 20" aria-hidden="true">
                 <rect x={2} y={4} width={16} height={14} rx={3} fill="none" stroke={C.iris} strokeWidth={2} />
