@@ -76,12 +76,44 @@ const BRUITS: [number, string, number][] = [
 ];
 
 // linkedin : version du post LinkedIn (légendes sous l'image, fin sans bouton à cliquer).
+// Halos de la piste « Lumière » du site : grands disques violets et jaunes flous, qui dérivent
+// lentement derrière toutes les scènes claires (comme la dérive des halos du site).
+const HALOS = [
+  { x: 0.86, y: 0.1, r: 520, couleur: "255,228,92", force: 0.5, vx: 50, vy: 30, periode: 21 },
+  { x: 0.08, y: 0.3, r: 640, couleur: "58,12,163", force: 0.2, vx: 60, vy: 40, periode: 26 },
+  { x: 0.7, y: 0.95, r: 700, couleur: "58,12,163", force: 0.14, vx: 70, vy: 30, periode: 31 },
+  { x: 0.2, y: 1.0, r: 460, couleur: "255,228,92", force: 0.35, vx: 40, vy: 30, periode: 23 },
+];
+const Halos: React.FC<{ t: number }> = ({ t }) => {
+  const { L, H } = useFormat();
+  return (
+    <>
+      {HALOS.map((h, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: h.x * L - h.r + Math.sin((t / h.periode) * Math.PI * 2) * h.vx,
+            top: h.y * H - h.r + Math.cos((t / h.periode) * Math.PI * 2) * h.vy,
+            width: h.r * 2,
+            height: h.r * 2,
+            borderRadius: "50%",
+            background: `radial-gradient(circle, rgba(${h.couleur},${h.force}) 0%, rgba(${h.couleur},${h.force * 0.45}) 35%, rgba(${h.couleur},0) 70%)`,
+            filter: "blur(20px)",
+          }}
+        />
+      ))}
+    </>
+  );
+};
+
 export const Introduction: React.FC<{ linkedin?: boolean }> = ({ linkedin = false }) => {
   const { H } = useFormat();
   const t = useCurrentFrame() / FPS;
   const s = t - DECALAGE;
   return (
     <AbsoluteFill style={{ background: C.fond }}>
+      <Halos t={t} />
       {s > -0.1 && (
         <AbsoluteFill style={{ transform: `translateY(${entre(t, 2.95, 3.3, 1, 0, (n) => 1 - Math.pow(1 - n, 3)) * (H + 20)}px)` }}>
           <Scene1 t={s} />

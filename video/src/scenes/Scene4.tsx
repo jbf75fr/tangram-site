@@ -80,7 +80,7 @@ export const Scene4: React.FC<{ t: number }> = ({ t }) => {
   const expert = ressort(t, EXPERT, 11);
 
   return (
-    <AbsoluteFill style={{ background: C.fond, fontFamily: POLICE, overflow: "hidden", transform: `translateX(${(1 - entre(t, POUSSEE[0], POUSSEE[1], 0, 1, (n) => (n < 0.5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2))) * L}px)` }}>
+    <AbsoluteFill style={{ fontFamily: POLICE, overflow: "hidden", transform: `translateX(${(1 - entre(t, POUSSEE[0], POUSSEE[1], 0, 1, (n) => (n < 0.5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2))) * L}px)` }}>
       <Camera t={t} cles={v ? CLES_V : CLES} extra={secousse(t, [clic, 33.15, ...EQUIPES.map((e) => e.debut), EXPERT], 0.025)}>
         <Carte style={{ left: 150, top: 170, width: 920, height: 740, padding: "48px 56px", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 24, color: C.encreDouce, fontWeight: 700 }}>
