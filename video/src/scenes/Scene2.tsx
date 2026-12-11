@@ -1,19 +1,20 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, Camera, Cle, POLICE, Triangle, entre, ressort, secousse, useFormat } from "../commun";
+import { C, Camera, Cle, POLICE, Triangle, entre, ressort, secousse, useFormat, Carte, OMBRE } from "../commun";
 
 // Scène 2 (9 à 21 s), sur fond nuit : le commentaire est lu en entier et décortiqué.
 type Morceau = { texte: string; surligne?: { fond: string; couleur: string; debut: number } };
 
-const VERT_CLAIR = "#7be0a4";
-const ROUGE_CLAIR = "#ff9c93";
+// Fond clair (piste « Lumière ») : surlignage des étiquettes de tonalité du site.
+const VERT_CLAIR = C.vertTexte;
+const ROUGE_CLAIR = C.rougeTexte;
 
 const MORCEAUX: Morceau[] = [
-  { texte: "Conseiller très à l'écoute,", surligne: { fond: "rgba(46,158,91,0.32)", couleur: VERT_CLAIR, debut: 13.05 } },
+  { texte: "Conseiller très à l'écoute,", surligne: { fond: C.vertFond, couleur: VERT_CLAIR, debut: 13.05 } },
   { texte: " mais " },
-  { texte: "trois semaines pour être livré.", surligne: { fond: "rgba(229,88,77,0.32)", couleur: ROUGE_CLAIR, debut: 13.2 } },
+  { texte: "trois semaines pour être livré.", surligne: { fond: C.rougeFond, couleur: ROUGE_CLAIR, debut: 13.2 } },
   { texte: " " },
-  { texte: "Je ne recommanderai pas.", surligne: { fond: "rgba(229,88,77,0.32)", couleur: ROUGE_CLAIR, debut: 16.46 } },
+  { texte: "Je ne recommanderai pas.", surligne: { fond: C.rougeFond, couleur: ROUGE_CLAIR, debut: 16.46 } },
 ];
 const TOTAL = MORCEAUX.reduce((n, m) => n + m.texte.length, 0);
 
@@ -58,9 +59,12 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
   let mot = 0;
 
   return (
-    <AbsoluteFill style={{ background: C.encre, fontFamily: POLICE, overflow: "hidden", opacity: entre(t, 8.65, 8.75, 0, 1) }}>
+    <AbsoluteFill style={{ fontFamily: POLICE, overflow: "hidden", opacity: entre(t, 8.65, 8.75, 0, 1), // Blanc de la plongée dans la tuile, qui laisse revenir le fond et ses halos.
+      background: `rgba(255,255,255,${1 - entre(t, 8.8, 9.8, 0, 1)})` }}>
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${-sortie * (H + 20)}px)` }}>
         <Camera t={t} cles={v ? CLES_V : CLES} extra={secousse(t, ETIQUETTES.map((e) => e.debut + 0.2), 0.02)}>
+          {/* Le commentaire dans une grande carte blanche, comme les cartes du site. */}
+          <Carte style={{ left: 90, top: 236, width: 1060, height: 520, opacity: Math.min(1, ressort(t, 8.66, 12) * 2), transform: `scale(${0.94 + 0.06 * ressort(t, 8.66, 12)})` }} />
           <div style={{ position: "absolute", left: 150, top: 300, width: 940 }}>
             <div
               style={{
@@ -77,7 +81,7 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
             >
               Note : 6 / 10
             </div>
-            <div style={{ fontSize: 60, lineHeight: 1.36, fontWeight: 700, marginTop: 30, color: C.blanc }}>
+            <div style={{ fontSize: 60, lineHeight: 1.36, fontWeight: 700, marginTop: 30, color: C.encre }}>
               {MORCEAUX.map((m, i) => {
                 const debutMorceau = position;
                 position += m.texte.length;
@@ -106,7 +110,7 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
                         <span key={j} style={{ display: "inline-block", whiteSpace: "pre", opacity: arrive, transform: `translateY(${(1 - arrive) * 30}px)` }}>
                           {bout.split("").map((c, k) => {
                             const n = debutMorceau + offset + k;
-                            const couleur = s && largeur > 0 ? s.couleur : n < lu ? C.blanc : "rgba(255,255,255,0.35)";
+                            const couleur = s && largeur > 0 ? s.couleur : n < lu ? C.encre : "rgba(30,16,51,0.28)";
                             return (
                               <span key={k} style={{ color: couleur }}>
                                 {c}
@@ -121,7 +125,7 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
               })}
             </div>
             {/* Trait jaune qui balaie la lecture. */}
-            <div style={{ height: 8, borderRadius: 4, marginTop: 34, background: "rgba(255,255,255,0.12)", width: 940, opacity: entre(t, 10.1, 10.25, 0, 1) * entre(t, 11.9, 12.3, 1, 0) }}>
+            <div style={{ height: 8, borderRadius: 4, marginTop: 34, background: C.grisClair, width: 940, opacity: entre(t, 10.1, 10.25, 0, 1) * entre(t, 11.9, 12.3, 1, 0) }}>
               <div style={{ height: 8, borderRadius: 4, background: C.beurre, width: `${(lu / TOTAL) * 100}%` }} />
             </div>
           </div>
@@ -153,7 +157,8 @@ export const Scene2: React.FC<{ t: number }> = ({ t }) => {
                   opacity: t > e.debut ? 1 : 0,
                   transform: `scale(${0.3 + 0.7 * a}) rotate(${(1 - a) * -14}deg)`,
                   transformOrigin: "0 50%",
-                  boxShadow: "0 18px 40px rgba(0,0,0,0.3)",
+                  boxShadow: OMBRE,
+                  border: e.fond === C.blanc ? `1.5px solid ${C.grisClair}` : undefined,
                 }}
               >
                 <Triangle couleur={e.piece} taille={50} rotation={e.rotation} />
