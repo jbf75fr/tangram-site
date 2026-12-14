@@ -46,8 +46,8 @@ PAGES = {
                        "Linguistes et experts de l'expérience vous accompagnent, de la mise en place à vos décisions, par e-mail, "
                        "téléphone, visioconférence ou dans vos locaux. Compris dans l'abonnement.", 'Accompagnement'),
     'Tarifs': ('/tarifs', "Tarifs | tangram.cx",
-               "Essai gratuit jusqu'à 500 commentaires, puis abonnement à partir de 2 900 € HT par an ou 270 € HT par mois "
-               "selon votre volume. Tout est compris.", 'Tarifs'),
+               "Essai gratuit jusqu'à 500 commentaires, puis analyse ponctuelle sur devis, ou suivi en continu à partir de "
+               "2 900 € HT par an selon votre volume. Tout est compris.", 'Tarifs'),
     'Securite': ('/securite', "Sécurité | tangram.cx",
                  "Hébergement dans l'Union européenne, données personnelles masquées avant analyse, organisations "
                  "cloisonnées, sauvegardes chiffrées et vérifiées chaque nuit.", 'Sécurité'),
@@ -77,6 +77,7 @@ SECTEURS = {
     'Telecoms': ('telecoms', 'Télécoms', "Satisfaction et résiliation des abonnés télécoms", "Réseau, facture, service client : ce qui pousse vos abonnés à résilier, sujet par sujet, à partir de leurs commentaires."),
     'Energie': ('energie', 'Énergie', "Satisfaction des clients en énergie", "Électricité, gaz, eau : ce qui pèse sur la confiance de vos clients, de la facture au service client, à partir de leurs commentaires."),
     'Logement': ('logement-social', 'Logement social', "Satisfaction des locataires en logement social", "Propreté, interventions, voisinage : la voix de vos locataires analysée résidence par résidence."),
+    'Instituts': ('instituts-etudes', "Instituts d'études", "Analyse des questions ouvertes pour instituts d'études", "Plan de codes importé ou construit par l'IA, codification multiple, tonalité et score net par code : vos questions ouvertes analysées vague après vague."),
     'Enseignement': ('enseignement', 'Enseignement', "Expérience étudiante dans l'enseignement", "Inscription, cours, accompagnement, diplôme : les commentaires de vos étudiants analysés pour que chaque formation sache quoi améliorer."),
 }
 
@@ -251,7 +252,7 @@ def ariane(nom):
     chemin, _, _, libelle = PAGES[nom]
     elements = [{'@type': 'ListItem', 'position': 1, 'name': 'Accueil', 'item': SITE + '/'}]
     if nom in SECTEURS:
-        elements.append({'@type': 'ListItem', 'position': 2, 'name': 'Secteurs', 'item': SITE + '/'})
+        elements.append({'@type': 'ListItem', 'position': 2, 'name': 'Secteurs', 'item': SITE + '/#pour-qui'})
     elements.append({'@type': 'ListItem', 'position': len(elements) + 1, 'name': libelle, 'item': SITE + chemin})
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': elements}
 
@@ -478,9 +479,9 @@ def llms(descriptions):
               "avec les données de l'enquête ; personas ; repérage des clients sur le départ ; leviers d'amélioration (points de note à gagner sujet par sujet) et chiffre d'affaires à risque ; suggestions des clients repérées et "
               "regroupées par famille ; idées d'actions et plan d'action ; alertes par e-mail.",
               "- Données hébergées dans l'Union européenne, données personnelles masquées avant analyse, organisations cloisonnées.",
-              "- Essai gratuit jusqu'à 500 commentaires ; abonnement à partir de 2 900 € HT par an ou 270 € HT par mois, selon le volume.",
+              "- Essai gratuit jusqu'à 500 commentaires ; analyse ponctuelle sur devis (une saison, une campagne, un baromètre) ; suivi en continu par abonnement à partir de 2 900 € HT par an ou 270 € HT par mois, selon le volume.",
               "- Accompagnement par des linguistes et des experts de l'expérience, compris dans l'abonnement : par e-mail, téléphone, visioconférence ou sur place.",
-              "- Usages : expérience client, expérience usager (secteur public), enquêtes RH et eNPS.",
+              "- Usages : expérience client, expérience usager (secteur public), enquêtes RH et eNPS, codification des questions ouvertes pour les instituts d'études.",
               "- Contact : contact@tangram.cx", '',
               '## Pages principales', '']
     principales = ['V2', 'Solution', 'Accompagnement', 'Tarifs', 'Securite', 'EnquetesRH']
