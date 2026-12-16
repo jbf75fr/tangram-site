@@ -8,10 +8,10 @@ img,video,svg{max-width:100%}
 /* La première section passe sous la barre : son fond (et ses halos) montent jusqu'en haut de l'écran, sans bande blanche */
 #contenu>section:first-child{margin-top:-98px;border-top:98px solid transparent;background-origin:border-box !important}
 .entete-logo{display:flex;flex-shrink:0;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-0.01em;color:#1e1033}
-.nav-principale{display:flex;align-items:center;gap:32px;font-size:15px;font-weight:500}
-.nav-principale>a,.menu-sect>summary{color:#4a4260;text-decoration:none;padding:4px 0}
-.nav-principale>a:hover,.menu-sect>summary:hover{color:#1e1033}
-.nav-principale>a[aria-current],.menu-sect>summary.menu-sect-actif{color:#1e1033;font-weight:600;box-shadow:inset 0 -1.5px 0 #1e1033}
+.nav-principale{display:flex;align-items:center;gap:32px;font-size:16px;font-weight:500}
+.nav-principale>a,.menu-sect>summary{color:#1e1033;text-decoration:none;padding:4px 0}
+.nav-principale>a:hover,.menu-sect>summary:hover{color:#3a0ca3}
+.nav-principale>a[aria-current],.menu-sect>summary.menu-sect-actif{color:#3a0ca3;font-weight:600}
 .entete-actions{display:flex;align-items:center;gap:20px}
 .entete-connexion{font-size:15px;font-weight:600;color:#1e1033;text-underline-offset:4px}
 .entete-essai{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:#1e1033;text-decoration:none;font-size:15px;font-weight:600;color:#ffffff}
