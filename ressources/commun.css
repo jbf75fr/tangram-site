@@ -81,7 +81,11 @@ html{scroll-padding-top:86px}
 @media (max-width: 899px){
   .pied-nav{grid-template-columns:1fr 1fr !important;gap:32px 16px !important}
   .pied-col-secteurs{grid-column:1/-1;grid-row:2}
-  .pied-secteurs{grid-template-columns:1fr 1fr !important;gap:10px 16px !important}
+  .pied-secteurs{grid-template-columns:1fr 1fr !important;gap:0 16px !important}
+  /* Liens touchables au doigt : 44 px de haut, l'espace vient de la zone du lien et non plus de l'écart */
+  footer a{min-height:44px;display:inline-flex;align-items:center}
+  .pied-nav div,.pied-grille~div{row-gap:0 !important}
+  .pied-grille~div{align-items:center}
 }
 
 /* Accueil : apparition des blocs au défilement (marqués par site.js, joués par animations()) */
