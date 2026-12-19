@@ -57,6 +57,8 @@ Les pages de la maquette Claude Design s'appellent `DA-lumiere` (accueil, devenu
 
 Une nouvelle page de la maquette doit être déclarée dans `PAGES` ou `SECTEURS` de `outils/construire.py`, avec son adresse, son titre et sa description.
 
+Pied de page sur téléphone : ses liens font 44 px de haut pour se toucher au doigt (règles dans `ressources/commun.css`, partie « Pied de page en colonnes ») ; l'espace entre eux vient de cette hauteur, pas d'un écart.
+
 Styles d'une page : `construire.py` ne reprend que le premier bloc `<style>` du `<helmet>` de chaque page de la maquette. Tout nouveau style va dans ce bloc, jamais dans un second `<style>`, sinon il disparaît du site publié.
 
 ## Référencement (SEO et IA)
