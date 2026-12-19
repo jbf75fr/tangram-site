@@ -12,6 +12,7 @@ Site vitrine de tangram.cx, publié sur https://tangram.cx. L'application est su
 | `public/` | Site publié (fabriqué, ne pas modifier à la main) |
 | `api/contact.js` | Envoi du formulaire de demande d'essai par e-mail (Brevo) |
 | `vercel.json` | Adresses propres, redirections vers l'application, en-têtes de sécurité |
+| `.claude/skills/unslop/` | Skill pour Claude Code qui repère dans une page ce qui fait « fait par une IA » (dégradés violets, lueurs, émojis, espacements irréguliers, textes trop vendeurs) et le corrige passe par passe ; s'utilise avec `/unslop` ; jamais publié sur le site (Vercel ne sert que `public/`) |
 
 ## Changer un texte (sans Claude)
 
