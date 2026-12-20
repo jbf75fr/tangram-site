@@ -325,6 +325,7 @@ def style_etroit(s):
         s = s.replace('display: flex;', 'display: flex; flex-wrap: wrap;')
     s = s.replace('justify-content: flex-end', 'justify-content: flex-start')
     s = re.sub(r'(?<![-\w])gap: (\d+)px( (\d+)px)?', lambda m: f'gap: {min(int(m.group(1)), 28)}px' + (f' {min(int(m.group(3)), 28)}px' if m.group(2) else ''), s)
+    s = re.sub(r'grid-column: span \d+', 'grid-column: auto', s)  # une case étalée recréerait une 2e colonne
     s = s.replace('position: sticky;', 'position: static;')
     if re.match(r'position: absolute; top: \d+px; left: \d+px; right: \d+px; height: 2px;', s):
         s += '; display: none'  # filet horizontal qui relie des étapes : les étapes passent en colonne
