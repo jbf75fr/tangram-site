@@ -20,6 +20,11 @@
       "permanent": true
     },
     {
+      "source": "/tarifs",
+      "destination": "/offres",
+      "permanent": true
+    },
+    {
       "source": "/index",
       "destination": "/",
       "permanent": true

@@ -12,12 +12,11 @@ img,video,svg{max-width:100%}
 .nav-principale>a,.menu-sect>summary{color:#1e1033;text-decoration:none;padding:4px 0}
 .nav-principale>a:hover,.menu-sect>summary:hover{color:#3a0ca3}
 .nav-principale>a[aria-current],.menu-sect>summary.menu-sect-actif{color:#3a0ca3;font-weight:600}
-.entete-actions{display:flex;align-items:center;gap:20px}
-.entete-connexion{font-size:15px;font-weight:600;color:#1e1033;text-underline-offset:4px}
+.entete-actions{display:flex;align-items:center;gap:10px}
 .entete-essai{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:#1e1033;text-decoration:none;font-size:15px;font-weight:600;color:#ffffff}
 .entete-essai:hover{background:#3a0ca3;color:#ffffff}
-.entete-contact,.entete-contact-mob{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:#1e1033;text-decoration:none;font-size:15px;font-weight:600;color:#ffffff;white-space:nowrap}
-.entete-contact:hover,.entete-contact-mob:hover{background:#3a0ca3;color:#ffffff}
+.entete-contact,.entete-contact-mob{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;box-sizing:border-box;background:#ffffff;border:1px solid #cfc6e6;text-decoration:none;font-size:15px;font-weight:600;color:#1e1033;white-space:nowrap}
+.entete-contact:hover,.entete-contact-mob:hover{background:#fbfaff;border-color:#3a0ca3}
 .entete-contact-mob{display:none}
 /* Menu déroulant Secteurs */
 .menu-sect{position:relative}
@@ -50,7 +49,7 @@ img,video,svg{max-width:100%}
 .menu-mob-actions{display:flex;flex-direction:column;gap:10px;margin-top:28px}
 .menu-mob-actions a{min-height:52px;font-size:16px}
 .menu-mob-actions .entete-essai{background:#ffe45c;color:#1e1033}
-.menu-mob-connexion{display:flex;align-items:center;justify-content:center;border-radius:999px;border:1.5px solid #1e1033;text-decoration:none;font-weight:600;color:#1e1033}
+.menu-mob-connexion{display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid #cfc6e6;background:#ffffff;text-decoration:none;font-weight:600;color:#1e1033}
 /* En-tête : menu repliable jusqu'à 1023 px, la ligne complète (avec « Nous contacter ») ne tient pas en dessous */
 @media (max-width: 1023px){
 .entete .nav-principale,.entete .entete-actions{display:none}
@@ -90,13 +89,12 @@ html{scroll-padding-top:86px}
   .pied-grille~div{align-items:center}
 }
 
-/* Accueil : apparition des blocs au défilement (marqués par site.js, joués par animations()) */
-.an-app{animation:an-app 220ms cubic-bezier(.3,.7,.3,1) both}
-@keyframes an-app{from{opacity:0;transform:translateY(8px)}}
-.anim-pret .an-app:not([data-vu]){animation-play-state:paused}
-@media (prefers-reduced-motion: reduce){.an-app{animation:none}}
 
 /* Taille d'affichage sur ordinateur (10/12/2026) : tout le site est rendu comme avec le zoom
    du navigateur à 90 %, jugé plus lisible. La version téléphone (sous 900 px) ne change pas. */
 @media (min-width: 900px){html{zoom:.9}}
 @media (max-width: 1023px) and (min-width: 900px){.entete{padding:12px 24px}.menu-mob-panneau{top:86px}#contenu>section:first-child{margin-top:-86px;border-top-width:86px}}
+/* En-tête : « Essayer gratuitement » en jaune, sur ordinateur et téléphone */
+.entete .entete-jaune,.entete .entete-jaune:hover{background:#ffe45c;border-color:#ffe45c;color:#1e1033}
+@media (max-width: 899px){.entete .entete-ligne{gap:8px}.entete .entete-contact-mob{margin-right:0;padding:0 12px;font-size:13px}.entete .entete-logo{gap:8px;font-size:17px}}
+@media (max-width: 374px){.entete .entete-logo{gap:6px;font-size:15px}.entete .entete-logo svg{width:22px;height:22px}.entete .entete-contact-mob{padding:0 10px}}
