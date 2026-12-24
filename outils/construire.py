@@ -45,9 +45,9 @@ PAGES = {
     'Accompagnement': ('/accompagnement', "Accompagnement : une équipe à vos côtés | tangram.cx",
                        "Linguistes et experts de l'expérience vous accompagnent, de la mise en place à vos décisions, par e-mail, "
                        "téléphone, visioconférence ou dans vos locaux. Compris dans l'abonnement.", 'Accompagnement'),
-    'Tarifs': ('/tarifs', "Tarifs | tangram.cx",
-               "Essai gratuit jusqu'à 500 commentaires, puis analyse ponctuelle sur devis, ou suivi en continu à partir de "
-               "2 900 € HT par an selon votre volume. Tout est compris.", 'Tarifs'),
+    'Offres': ('/offres', "Offres | tangram.cx",
+               "Essai gratuit jusqu'à 500 commentaires, puis analyse ponctuelle d'une enquête ou suivi en continu toute l'année, "
+               "sur devis. Tout est compris.", 'Offres'),
     'Securite': ('/securite', "Sécurité | tangram.cx",
                  "Hébergement dans l'Union européenne, données personnelles masquées avant analyse, organisations "
                  "cloisonnées, sauvegardes chiffrées et vérifiées chaque nuit.", 'Sécurité'),
@@ -218,14 +218,6 @@ LOGICIEL = {
     'offers': [
         {'@type': 'Offer', 'name': 'Essai gratuit', 'price': '0', 'priceCurrency': 'EUR',
          'description': "Jusqu'à 500 commentaires, après un premier échange."},
-        {'@type': 'Offer', 'name': 'Abonnement annuel', 'price': '2900', 'priceCurrency': 'EUR',
-         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': '2900', 'priceCurrency': 'EUR',
-                                'unitCode': 'ANN', 'valueAddedTaxIncluded': False},
-         'description': 'À partir de 2 900 € HT par an, selon le volume de commentaires.'},
-        {'@type': 'Offer', 'name': 'Abonnement mensuel', 'price': '270', 'priceCurrency': 'EUR',
-         'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': '270', 'priceCurrency': 'EUR',
-                                'unitCode': 'MON', 'valueAddedTaxIncluded': False},
-         'description': 'À partir de 270 € HT par mois, sans engagement.'},
     ],
 }
 
@@ -265,7 +257,7 @@ def donnees_structurees(nom, corps):
                            'inLanguage': 'fr', 'publisher': {'@id': SITE + '/#organisation'}}, LOGICIEL]})
     else:
         objets.append(ariane(nom))
-    if nom in ('Solution', 'Tarifs'):
+    if nom in ('Solution', 'Offres'):
         objets.append(dict({'@context': 'https://schema.org'}, **LOGICIEL))
     q = faq(corps)
     if q:
@@ -314,7 +306,7 @@ def style_etroit(s):
         px = {1: px * 4, 2: px * 2, 3: px + px[1:2], 4: px}[len(px)]
         if not all(isinstance(x, int) for x in px):
             return m.group(0)
-        h = lambda x: 16 if x >= 40 else min(x, 24)
+        h = lambda x: 20 if x >= 40 else min(x, 24)
         vv = lambda x: 64 if x >= 100 else (40 if x >= 72 else x)
         return f'padding: {vv(px[0])}px {h(px[1])}px {vv(px[2])}px {h(px[3])}px'
     s = re.sub(r'(?<![-\w])padding: ([^;]+)', marge, s)
@@ -480,12 +472,12 @@ def llms(descriptions):
               "avec les données de l'enquête ; personas ; repérage des clients sur le départ ; leviers d'amélioration (points de note à gagner sujet par sujet) et chiffre d'affaires à risque ; suggestions des clients repérées et "
               "regroupées par famille ; idées d'actions et plan d'action ; alertes par e-mail.",
               "- Données hébergées dans l'Union européenne, données personnelles masquées avant analyse, organisations cloisonnées.",
-              "- Essai gratuit jusqu'à 500 commentaires ; analyse ponctuelle sur devis (une saison, une campagne, un baromètre) ; suivi en continu par abonnement à partir de 2 900 € HT par an ou 270 € HT par mois, selon le volume.",
+              "- Essai gratuit jusqu'à 500 commentaires ; analyse ponctuelle sur devis (une saison, une campagne, un baromètre) ; suivi en continu par abonnement, sur devis selon le volume.",
               "- Accompagnement par des linguistes et des experts de l'expérience, compris dans l'abonnement : par e-mail, téléphone, visioconférence ou sur place.",
               "- Usages : expérience client, expérience usager (secteur public), enquêtes RH et eNPS, codification des questions ouvertes pour les instituts d'études.",
               "- Contact : contact@tangram.cx", '',
               '## Pages principales', '']
-    principales = ['V2', 'Solution', 'Accompagnement', 'Tarifs', 'Securite', 'EnquetesRH']
+    principales = ['V2', 'Solution', 'Accompagnement', 'Offres', 'Securite', 'EnquetesRH']
     for nom in principales:
         chemin, titre, *_ = PAGES[nom]
         lignes.append(f'- [{titre.split(" | ")[0]}]({SITE}{chemin if chemin != "/" else "/"}): {descriptions[nom]}')
