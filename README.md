@@ -55,6 +55,8 @@ Automatisme : à chaque modification de `maquette/`, `outils/` ou `ressources/` 
 
 Les pages de la maquette Claude Design s'appellent `DA-lumiere` (accueil, devenue `V2`), `DA-lumiere-fonctionnalites` (devenue `Solution`), `Lum-404` (devenue `Introuvable`) et `Lum-<page>` pour les autres. Leur en-tête et leur formulaire de la maquette Claude Design sont des images : sur le site, ils sont remplacés par l'en-tête et le formulaire fonctionnels de `maquette/`. En recopiant une page depuis Claude Design, reporter seulement le contenu de `<main>` et garder l'en-tête, le pied et le formulaire de `maquette/`. Le pied de page (phrase sous le logo, colonnes Produit, Secteurs et Entreprise) est le même partout : ses règles pour le téléphone sont les classes `.pied-*` de `ressources/commun.css`.
 
+Pages Sécurité, Enquêtes RH et secteurs (31/12/2026) : même gabarit et même bloc `<style>` d'une page à l'autre (Secteur public y ajoute les règles de sa frise). Un changement de style se reporte dans les treize fichiers.
+
 Une nouvelle page de la maquette doit être déclarée dans `PAGES` ou `SECTEURS` de `outils/construire.py`, avec son adresse, son titre et sa description.
 
 Pied de page sur téléphone : ses liens font 44 px de haut pour se toucher au doigt (règles dans `ressources/commun.css`, partie « Pied de page en colonnes ») ; l'espace entre eux vient de cette hauteur, pas d'un écart.
