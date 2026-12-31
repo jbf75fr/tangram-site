@@ -204,6 +204,31 @@ if (d) { d.open = false; d.querySelector('summary').focus(); }
 });
 }
 
-function demarrer() { animations(); comparateur(); formulaire(); video(); menus(); }
+// Accueil : les pièces du logo, éparpillées, s'assemblent une seule fois quand elles arrivent à l'écran.
+// Sans script, ou si l'appareil demande moins d'animations, le logo est déjà assemblé.
+function assembler() {
+var logo = document.querySelector('.assemble');
+if (!logo || !logo.animate || !('IntersectionObserver' in window)) return;
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+if (logo.getBoundingClientRect().top < window.innerHeight) return;
+// Pour chaque pièce : son centre dans le logo (x, y), puis son écart de départ (x, y, rotation).
+var pieces = { A: [16, 5.33, -3, -9, -28], B: [5.33, 16, -6, 2, 24], C: [26.67, 26.67, 5, 7, -34], D: [29.33, 12, 4, -9, 40], E: [16, 21.33, -4, 9, -48], F: [24, 16, 7, -1, 30], G: [12, 28, -6, 10, -22] };
+var anims = Array.from(logo.querySelectorAll('[data-p]')).map(function (el, i) {
+var p = pieces[el.dataset.p];
+var pose = function (x, y, angle, taille) { return { transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + angle + 'deg) scale(' + taille + ') translate(' + -p[0] + 'px,' + -p[1] + 'px)' }; };
+var a = el.animate([pose(p[0] + p[2], p[1] + p[3], p[4], .82), pose(p[0], p[1], 0, 1)], { duration: 700, delay: 150 + i * 35, easing: 'cubic-bezier(.3,.9,.25,1)', fill: 'backwards' });
+a.pause();
+return a;
+});
+var vue = new IntersectionObserver(function (entrees) {
+if (!entrees[0].isIntersecting) return;
+vue.disconnect();
+anims.forEach(function (a) { a.play(); });
+}, { rootMargin: '0px 0px -15% 0px', threshold: 1 });
+vue.observe(logo);
+window.addEventListener('beforeprint', function () { anims.forEach(function (a) { a.finish(); }); });
+}
+
+function demarrer() { animations(); assembler(); comparateur(); formulaire(); video(); menus(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
