@@ -76,14 +76,17 @@ var champs = Array.from(form.querySelectorAll('[data-erreur]'));
 form.noValidate = true;
 form.querySelector('.demande-choix').hidden = false;
 
-var choisir = function (demande) {
-form.querySelector('[data-demande="' + demande + '"]').checked = true;
+var montrer = function (demande) {
 section.querySelectorAll('[data-pour]').forEach(function (el) {
 var montre = el.dataset.pour.split(' ').indexOf(demande) >= 0;
 el.hidden = !montre;
 var champ = el.querySelector('input, select');
 if (champ) champ.disabled = !montre;
 });
+};
+var choisir = function (demande) {
+form.querySelector('[data-demande="' + demande + '"]').checked = true;
+montrer(demande);
 form.elements.message.required = demande === 'question';
 if (tente) champs.forEach(controler);
 };
@@ -117,11 +120,29 @@ champs.forEach(function (champ) {
 champ.addEventListener('blur', function () { setTimeout(function () { if (tente || champ.value.trim()) controler(champ); }, 200); });
 champ.addEventListener('input', function () { if (champ.hasAttribute('aria-invalid')) controler(champ); });
 });
+// La page ne bouge pas quand on change d'onglet : le texte et le formulaire gardent la
+// hauteur de la plus longue des trois demandes (le champ de message prend la place libre).
+var blocs = [form, form.closest('.demande').previousElementSibling];
+var reserver = function () {
+if (form.hidden) return;
+var hauteurs = [0, 0];
+blocs.forEach(function (b) { b.style.minHeight = ''; });
+['essai', 'devis', 'question'].forEach(function (demande) {
+montrer(demande);
+blocs.forEach(function (b, i) { hauteurs[i] = Math.max(hauteurs[i], parseFloat(getComputedStyle(b).height) || 0); });
+});
+montrer(form.querySelector('[data-demande]:checked').dataset.demande);
+blocs.forEach(function (b, i) { b.style.minHeight = Math.ceil(hauteurs[i]) + 'px'; });
+};
+var largeur = window.innerWidth;
+window.addEventListener('resize', function () { if (window.innerWidth !== largeur) { largeur = window.innerWidth; reserver(); } });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserver);
 window.addEventListener('hashchange', selonAdresse);
 // Même ancre cliquée deux fois : le navigateur ne signale pas de changement d'adresse.
 document.addEventListener('click', function (e) { if (e.target.closest('a[href*="#"]')) setTimeout(selonAdresse, 0); });
 choisir('essai');
 selonAdresse();
+reserver();
 
 form.addEventListener('submit', function (e) {
 e.preventDefault();

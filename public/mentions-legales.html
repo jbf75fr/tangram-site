@@ -137,6 +137,18 @@ html{scroll-padding-top:86px}
 .demande-choix input{position:absolute;opacity:0;width:1px;height:1px}
 .demande-choix label{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:600;color:#4a4260;white-space:nowrap;cursor:pointer}
 .demande-choix input:checked+label{background:#fff;color:#1e1033;box-shadow:0 1px 2px rgba(30,16,51,.08)}
+/* La pastille blanche glisse d'un onglet à l'autre (sans :has(), elle change de place d'un coup) */
+.demande-choix label{position:relative;z-index:1;transition:color .2s ease-out}
+.demande-choix label:hover{color:#1e1033}
+@supports selector(:has(*)){
+.demande-choix input:checked+label{background:none;box-shadow:none}
+.demande-choix::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(30,16,51,.08);transition:transform .22s cubic-bezier(.2,.8,.3,1)}
+.demande-choix:has(input:nth-of-type(2):checked)::before{transform:translateX(calc(100% + 4px))}
+.demande-choix:has(input:nth-of-type(3):checked)::before{transform:translateX(calc(200% + 8px))}
+}
+@media (prefers-reduced-motion:reduce){.demande-choix::before,.demande-choix label{transition:none}}
+/* Le champ de message prend la place libre, le formulaire garde la même hauteur d'un onglet à l'autre */
+.demande-form>.champ:has(textarea),.demande-form>.champ textarea{flex:1 0 auto}
 .demande-choix input:focus-visible+label{outline:3px solid #3a0ca3;outline-offset:2px}
 .champ{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:#1e1033}
 .champ i{font-style:normal;font-weight:400;color:#4a4260}
@@ -176,7 +188,7 @@ a{color:#1e1033}
 .grain::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");opacity:.16;mix-blend-mode:overlay}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://tangram.cx/"},{"@type":"ListItem","position":2,"name":"Mentions légales","item":"https://tangram.cx/mentions-legales"}]}</script>
-<script src="/js/site.js?v=c65932e137" defer></script>
+<script src="/js/site.js?v=b2c62a0159" defer></script>
 </head>
 <body>
 <div id="racine" style="background: #ffffff; color: #1e1033; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.55;">

@@ -75,7 +75,7 @@ Fabriqué automatiquement pour chaque page : titre, description, adresse canoniq
 
 ## Formulaire
 
-Le même formulaire est recopié dans trois pages de la maquette (`V2`, `Solution`, `Accompagnement`) : une retouche se fait dans les trois. Ses styles sont dans `ressources/commun.css` (`.demande`, `.champ`), son comportement dans `ressources/js/site.js` (fonction `formulaire`). Trois onglets : essai gratuit, devis, question. `data-pour` dit pour quelles demandes un texte ou un champ s'affiche. L'adresse ouvre le bon onglet : `#essai`, `#devis-ponctuel`, `#devis-continu`, `#question`. Le texte d'une erreur est sur le champ (`data-erreur`). Sans script, il reste une demande d'essai.
+Le même formulaire est recopié dans trois pages de la maquette (`V2`, `Solution`, `Accompagnement`) : une retouche se fait dans les trois. Ses styles sont dans `ressources/commun.css` (`.demande`, `.champ`), son comportement dans `ressources/js/site.js` (fonction `formulaire`). Trois onglets : essai gratuit, devis, question. `data-pour` dit pour quelles demandes un texte ou un champ s'affiche. L'adresse ouvre le bon onglet : `#essai`, `#devis-ponctuel`, `#devis-continu`, `#question`. Changer d'onglet ne déplace pas la page : la fonction `reserver` donne au texte et au formulaire la hauteur de la plus longue des trois demandes, et le champ de message prend la place libre. Le texte d'une erreur est sur le champ (`data-erreur`). Sans script, il reste une demande d'essai.
 
 ## Vidéo d'introduction (`video/`)
 
