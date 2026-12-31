@@ -63,34 +63,90 @@ maj();
 });
 }
 
+// Formulaire de demande. L'adresse choisit l'onglet : #essai, #devis-ponctuel, #devis-continu ou #question.
+// Sans script, il reste une demande d'essai, contrôlée par le navigateur.
 function formulaire() {
 var form = document.querySelector('form[data-contact]');
 if (!form) return;
-var debut = Date.now();
+var debut = Date.now(), enCours = false, tente = false;
+var section = form.closest('section');
+var suite = section.querySelector('[data-envoye]');
 var message = form.querySelector('[data-contact-message]');
-var bouton = form.querySelector('button[type="submit"]');
+var champs = Array.from(form.querySelectorAll('[data-erreur]'));
+form.noValidate = true;
+form.querySelector('.demande-choix').hidden = false;
+
+var choisir = function (demande) {
+form.querySelector('[data-demande="' + demande + '"]').checked = true;
+section.querySelectorAll('[data-pour]').forEach(function (el) {
+var montre = el.dataset.pour.split(' ').indexOf(demande) >= 0;
+el.hidden = !montre;
+var champ = el.querySelector('input, select');
+if (champ) champ.disabled = !montre;
+});
+form.elements.message.required = demande === 'question';
+if (tente) champs.forEach(controler);
+};
+var controler = function (champ) {
+var valeur = champ.value.trim(), texte = '';
+if (!valeur && champ.required) texte = champ.dataset.erreur;
+else if (valeur && champ.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur)) texte = champ.dataset.erreurFormat;
+var id = 'erreur-' + champ.name, note = document.getElementById(id);
+if (!texte) {
+if (note) note.remove();
+champ.removeAttribute('aria-invalid'); champ.removeAttribute('aria-describedby');
+return true;
+}
+if (!note) { note = document.createElement('span'); note.id = id; note.className = 'champ-erreur'; champ.closest('.champ').after(note); }
+note.textContent = texte;
+champ.setAttribute('aria-invalid', 'true'); champ.setAttribute('aria-describedby', id);
+return false;
+};
+var selonAdresse = function () {
+var ancre = location.hash.slice(1);
+if (['essai', 'devis-ponctuel', 'devis-continu', 'question'].indexOf(ancre) < 0) return;
+if (form.hidden) { suite.hidden = true; form.hidden = false; form.elements.message.value = ''; message.textContent = ''; tente = false; }
+choisir(ancre.split('-')[0]);
+if (ancre.indexOf('devis') === 0) form.elements.formule.selectedIndex = ancre === 'devis-continu' ? 1 : 0;
+};
+form.querySelectorAll('[data-demande]').forEach(function (r) {
+r.addEventListener('change', function () { choisir(r.dataset.demande); });
+});
+champs.forEach(function (champ) {
+// Petit délai : un message qui apparaît pendant l'appui sur le bouton le déplacerait sous le doigt.
+champ.addEventListener('blur', function () { setTimeout(function () { if (tente || champ.value.trim()) controler(champ); }, 200); });
+champ.addEventListener('input', function () { if (champ.hasAttribute('aria-invalid')) controler(champ); });
+});
+window.addEventListener('hashchange', selonAdresse);
+// Même ancre cliquée deux fois : le navigateur ne signale pas de changement d'adresse.
+document.addEventListener('click', function (e) { if (e.target.closest('a[href*="#"]')) setTimeout(selonAdresse, 0); });
+choisir('essai');
+selonAdresse();
+
 form.addEventListener('submit', function (e) {
 e.preventDefault();
+if (enCours) return;
+tente = true;
+var faux = champs.filter(function (c) { return !controler(c); });
+if (faux.length) { message.textContent = ''; faux[0].focus(); return; }
 var donnees = {};
 new FormData(form).forEach(function (v, k) { donnees[k] = String(v); });
 donnees.duree = String(Date.now() - debut);
-var dire = function (texte, erreur) {
-message.textContent = texte;
-message.style.color = erreur ? '#b42318' : '#1e1033';
-};
-if (!form.checkValidity()) { form.reportValidity(); return; }
-bouton.disabled = true;
-dire('Envoi en cours...', false);
+enCours = true;
+message.style.color = '#1e1033';
+message.textContent = 'Envoi en cours...';
 fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(donnees) })
 .then(function (r) {
 if (!r.ok) throw new Error('envoi');
-form.reset();
-dire('Merci, votre demande est bien envoyée. Nous revenons vers vous rapidement.', false);
+form.hidden = true;
+suite.hidden = false;
+suite.querySelector('h3').focus();
 })
 .catch(function () {
-dire("L'envoi n'a pas abouti. Écrivez-nous à contact@tangram.cx ou choisissez un créneau ci-contre.", true);
+message.style.color = '#b42318';
+message.textContent = "L'envoi n'a pas abouti. Écrivez-nous à contact@tangram.cx ou prenez rendez-vous.";
 })
-.finally(function () { bouton.disabled = false; });
+.finally(function () { enCours = false; });
 });
 }
 

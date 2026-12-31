@@ -120,7 +120,7 @@ def comparateur(corps):
 
 
 def formulaire(corps):
-    """Formulaire de demande d'essai : envoi vers /api/contact."""
+    """Formulaire de demande (essai, devis, question) : envoi vers /api/contact."""
     if '<form ' not in corps:
         return corps
     corps = corps.replace('<form ', '<form action="/api/contact" method="post" data-contact="" ', 1)
@@ -130,7 +130,7 @@ def formulaire(corps):
     # Champ piège invisible : un robot le remplit, une personne ne le voit pas.
     piege = ('<label aria-hidden="true" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;">'
              'Ne pas remplir<input type="text" name="site_web" tabindex="-1" autocomplete="off"></label>')
-    i = corps.index('<label ', corps.index('<form '))
+    i = corps.index('</fieldset>', corps.index('<form ')) + len('</fieldset>')
     corps = corps[:i] + piege + corps[i:]
     corps = corps.replace('</form>', '<p data-contact-message="" role="status" aria-live="polite" '
                           'style="grid-column: 1 / -1; margin: 0; font-weight: 600;"></p>\n</form>', 1)
