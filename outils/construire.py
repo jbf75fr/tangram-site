@@ -119,44 +119,6 @@ def comparateur(corps):
     return corps
 
 
-def video(corps):
-    """Vidéo de l'accueil : le lecteur de la maquette devient du HTML simple, piloté par site.js."""
-    if 'ref="{{poserVideo}}"' not in corps:
-        return corps
-    debut = corps.index('<section id="video"')
-    fin = corps.index('</section>', debut)
-    bloc = corps[debut:fin]
-    # Empreinte de chaque fichier dans son adresse (?v=) : les navigateurs gardent la vidéo 24 h
-    # (vercel.json), une nouvelle version doit donc changer d'adresse pour être chargée tout de suite.
-    def v(nom):
-        return hashlib.md5((MAQUETTE / 'video' / nom).read_bytes()).hexdigest()[:8]
-    remplacements = [
-        ('ref="{{poserVideo}}" src="video/introduction.mp4" poster="video/affiche.jpg" playsInline="{{ true }}"',
-         f'data-video="" src="/video/introduction.mp4?v={v("introduction.mp4")}" poster="/video/affiche.jpg?v={v("affiche.jpg")}" muted playsinline'),
-        (' onEnded="{{finVideo}}" onPlay="{{surLecture}}" onPause="{{surPause}}"', ''),
-        ('src="video/sous-titres.vtt"', f'src="/video/sous-titres.vtt?v={v("sous-titres.vtt")}"'),
-        ('aria-label="{{libelleZone}}" onClick="{{cliquerVideo}}"', 'aria-label="Lire la vidéo avec le son" data-video-zone=""'),
-        ('onClick="{{basculerSon}}" aria-label="{{libelleSon}}"', 'data-video-son="" aria-label="Activer le son"'),
-        ('onClick="{{basculerSousTitres}}" aria-label="Sous-titres complets" aria-pressed="{{sousTitres}}"',
-         'data-video-st="" aria-label="Sous-titres complets" aria-pressed="false"'),
-        ('onClick="{{revoir}}"', 'data-video-revoir=""'),
-    ]
-    for avant, apres in remplacements:
-        if avant not in bloc:
-            raise SystemExit('Vidéo : élément de la maquette introuvable : ' + avant)
-        bloc = bloc.replace(avant, apres)
-    # Chaque bloc conditionnel devient un élément repéré par site.js, caché ou non au départ.
-    conditions = {'montrerLecture': ('lecture', False), 'montrerAstuce': ('astuce', True),
-                  'son': ('icone-son', True), 'pasSon': ('icone-muet', False), 'fini': ('fin', True)}
-    for nom, (repere, cache) in conditions.items():
-        motif = re.compile(r'<sc-if value="\{\{' + nom + r'\}\}"[^>]*>\s*<(\w+)')
-        if not motif.search(bloc):
-            raise SystemExit('Vidéo : condition de la maquette introuvable : ' + nom)
-        bloc = motif.sub(lambda m: f'<{m.group(1)} data-video-{repere}=""' + (' hidden' if cache else ''), bloc, count=1)
-    bloc = re.sub(r'\s*</sc-if>', '', bloc)
-    return corps[:debut] + bloc + corps[fin:]
-
-
 def formulaire(corps):
     """Formulaire de demande d'essai : envoi vers /api/contact."""
     if '<form ' not in corps:
@@ -404,8 +366,7 @@ def lire_page(nom):
     corps = source[source.index('</helmet>') + 9:source.index('</x-dc>')].strip()
     corps = corps.replace('ref="{{poserRacine}}"', 'id="racine"')
     corps = comparateur(corps)
-    corps = video(corps)
-    corps = re.sub(r'(src|poster)="video/([\w.-]+)"', lambda m: f'{m.group(1)}="/video/{m.group(2)}?v=' +
+    corps = re.sub(r'(src|poster|href)="video/([\w.-]+)"', lambda m: f'{m.group(1)}="/video/{m.group(2)}?v=' +
                    hashlib.md5((MAQUETTE / 'video' / m.group(2)).read_bytes()).hexdigest()[:8] + '"', corps)
     if '{{' in corps:
         raise SystemExit(f'{nom} : valeur de la maquette non remplacée : ' + re.search(r'.{60}\{\{.{60}', corps).group(0))

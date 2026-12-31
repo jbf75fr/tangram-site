@@ -94,65 +94,22 @@ dire("L'envoi n'a pas abouti. Écrivez-nous à contact@tangram.cx ou choisissez 
 });
 }
 
-// Video de l'accueil : apercu muet lance quand elle est a moitie visible, sauf si
-// l'appareil demande moins d'animations. Un clic sur l'image la relance du debut avec
-// le son, puis la met en pause ou la reprend. Son et sous-titres : boutons sur l'image.
+// Vidéo de l'accueil : « Voir la vidéo » lance la lecture sur place et affiche les
+// commandes du navigateur. Sans script, le lien ouvre le fichier de la vidéo.
 function video() {
-var v = document.querySelector('video[data-video]');
+var lien = document.querySelector('[data-lire]');
+var v = lien && lien.parentElement.querySelector('video');
 if (!v) return;
-v.muted = true;
-var el = function (nom) { return document.querySelector('[data-video-' + nom + ']'); };
-var zone = el('zone'), lecture = el('lecture'), astuce = el('astuce'), fin = el('fin');
-var son = el('son'), iconeSon = el('icone-son'), iconeMuet = el('icone-muet');
-var st = el('st'), revoir = el('revoir');
-var apercu = true, finie = false, pauseVoulue = false;
-var montrer = function (n, oui) { if (n) n.hidden = !oui; };
-var majSon = function () {
-montrer(iconeSon, !v.muted); montrer(iconeMuet, v.muted);
-if (son) son.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son');
-};
-var majEtat = function () {
-var enLecture = !v.paused && !v.ended;
-montrer(lecture, !enLecture && !finie);
-montrer(astuce, apercu && enLecture);
-montrer(fin, finie);
-if (zone) zone.setAttribute('aria-label', apercu || finie ? 'Lire la vidéo avec le son' : enLecture ? 'Mettre la vidéo en pause' : 'Reprendre la vidéo');
-};
-var lancer = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
-var avecSon = function () {
-v.muted = false; v.currentTime = 0;
-apercu = false; finie = false; pauseVoulue = false;
-majSon(); majEtat(); lancer();
-};
-v.addEventListener('play', majEtat);
-v.addEventListener('pause', majEtat);
-v.addEventListener('ended', function () { finie = true; majEtat(); if (revoir) revoir.focus(); });
-if (zone) zone.addEventListener('click', function () {
-if (apercu || finie) { avecSon(); return; }
-if (v.paused) { pauseVoulue = false; lancer(); } else { pauseVoulue = true; v.pause(); }
+lien.setAttribute('role', 'button');
+lien.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); lien.click(); } });
+lien.addEventListener('click', function (e) {
+e.preventDefault();
+lien.hidden = true;
+v.controls = true;
+v.focus();
+var p = v.play();
+if (p && p.catch) p.catch(function () {});
 });
-if (son) son.addEventListener('click', function () {
-if (!v.muted) { v.muted = true; majSon(); return; }
-if (apercu) { avecSon(); return; }
-v.muted = false; majSon();
-});
-if (st) st.addEventListener('click', function () {
-var piste = v.textTracks && v.textTracks[0];
-if (!piste) return;
-var actif = st.getAttribute('aria-pressed') !== 'true';
-piste.mode = actif ? 'showing' : 'hidden';
-st.setAttribute('aria-pressed', actif ? 'true' : 'false');
-});
-if (revoir) revoir.addEventListener('click', function () { avecSon(); if (zone) zone.focus(); });
-majSon(); majEtat();
-var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (reduit || !('IntersectionObserver' in window)) return;
-new IntersectionObserver(function (entrees) {
-entrees.forEach(function (e) {
-if (finie || pauseVoulue) return;
-if (e.isIntersecting) lancer(); else v.pause();
-});
-}, { threshold: 0.5 }).observe(v);
 }
 
 // Menus de l'en-tête (Secteurs, téléphone) : se ferment après un choix, un clic ailleurs ou la touche Échap.
