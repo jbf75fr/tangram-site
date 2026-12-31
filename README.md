@@ -10,7 +10,7 @@ Site vitrine de tangram.cx, publié sur https://tangram.cx. L'application est su
 | `outils/construire.py` | Fabrique le site publié à partir de la maquette |
 | `ressources/` | Police Figtree, icônes, image d'aperçu pour les réseaux sociaux, script du site (`js/site.js`), images des signatures mail (`signature/`, servies à la racine : `tangram.cx/signature-carre.png`, `logo-signature.png`, `signature-linkedin.png` et `signature-rendez-vous.png`, à ne jamais renommer ni supprimer, les mails déjà envoyés les chargent) |
 | `public/` | Site publié (fabriqué, ne pas modifier à la main) |
-| `api/contact.js` | Envoi du formulaire de demande d'essai par e-mail (Brevo) |
+| `api/contact.js` | Envoi du formulaire (essai, devis ou question) par e-mail (Brevo) ; l'objet du mail dit la demande |
 | `vercel.json` | Adresses propres, redirections vers l'application, en-têtes de sécurité |
 | `.claude/skills/unslop/` | Skill pour Claude Code qui repère dans une page ce qui fait « fait par une IA » (dégradés violets, lueurs, émojis, espacements irréguliers, textes trop vendeurs) et le corrige passe par passe ; s'utilise avec `/unslop` ; jamais publié sur le site (Vercel ne sert que `public/`) |
 
@@ -72,6 +72,10 @@ Fabriqué automatiquement pour chaque page : titre, description, adresse canoniq
 - `BREVO_CLE_API` : clé d'API Brevo.
 - `CONTACT_DESTINATAIRE` (facultatif, par défaut `contact@tangram.cx`).
 - `CONTACT_EXPEDITEUR` (facultatif, par défaut `ne-pas-repondre@tangram.cx`, adresse à valider dans Brevo).
+
+## Formulaire
+
+Le même formulaire est recopié dans trois pages de la maquette (`V2`, `Solution`, `Accompagnement`) : une retouche se fait dans les trois. Ses styles sont dans `ressources/commun.css` (`.demande`, `.champ`), son comportement dans `ressources/js/site.js` (fonction `formulaire`). Trois onglets : essai gratuit, devis, question. `data-pour` dit pour quelles demandes un texte ou un champ s'affiche. L'adresse ouvre le bon onglet : `#essai`, `#devis-ponctuel`, `#devis-continu`, `#question`. Le texte d'une erreur est sur le champ (`data-erreur`). Sans script, il reste une demande d'essai.
 
 ## Vidéo d'introduction (`video/`)
 

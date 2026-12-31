@@ -1,11 +1,13 @@
-// Formulaire de demande d'essai du site : envoie la demande par e-mail via Brevo.
+// Formulaire de demande du site (essai, devis ou question) : envoie la demande par e-mail via Brevo.
 // Variables d'environnement (projet Vercel du site, jamais dans le dépôt) :
 //   BREVO_CLE_API          clé d'API Brevo (la même que celle du serveur de l'application)
 //   CONTACT_DESTINATAIRE   adresse qui reçoit les demandes (par défaut contact@tangram.cx)
 //   CONTACT_EXPEDITEUR     adresse d'envoi validée dans Brevo (par défaut ne-pas-repondre@tangram.cx)
 // La personne qui écrit est mise en « répondre à » : un clic sur Répondre lui écrit directement.
 
-const LIMITES = { nom: 120, email: 200, organisation: 160, type: 80, message: 3000 };
+const LIMITES = { nom: 120, email: 200, organisation: 160, type: 80, formule: 80, volume: 80, message: 3000 };
+// Objet du mail selon la demande ; toute autre valeur est une demande d'essai.
+const DEMANDES = new Map([['Devis', 'Demande de devis'], ['Question', 'Question']]);
 
 function lireCorps(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -45,6 +47,7 @@ module.exports = async function handler(req, res) {
   if (!d.nom || !d.organisation || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) {
     return repondre(400, { erreur: 'Champs manquants ou e-mail invalide' });
   }
+  const demande = DEMANDES.get(nettoyer(corps.demande, 40)) || 'Demande d\'essai';
   const cle = process.env.BREVO_CLE_API;
   if (!cle) {
     console.error('contact : BREVO_CLE_API absente');
@@ -53,10 +56,11 @@ module.exports = async function handler(req, res) {
   const destinataire = process.env.CONTACT_DESTINATAIRE || 'contact@tangram.cx';
   const expediteur = process.env.CONTACT_EXPEDITEUR || 'ne-pas-repondre@tangram.cx';
   const lignes = [
-    ['Nom', d.nom], ['E-mail', d.email], ['Organisation', d.organisation], ['Type', d.type], ['Besoin', d.message || '(non précisé)'],
-  ];
+    ['Demande', demande], ['Nom', d.nom], ['E-mail', d.email], ['Organisation', d.organisation], ['Type', d.type],
+    ['Formule', d.formule], ['Nombre de commentaires', d.volume], ['Message', d.message || '(non précisé)'],
+  ].filter(([, v]) => v);
   const texte = lignes.map(([k, v]) => `${k} : ${v}`).join('\n');
-  const htmlContenu = '<p>Nouvelle demande d\'essai depuis le site tangram.cx.</p><table>' +
+  const htmlContenu = '<p>Nouvelle demande depuis le site tangram.cx.</p><table>' +
     lignes.map(([k, v]) => `<tr><th align="left" valign="top">${k}</th><td style="white-space:pre-wrap">${echapper(v)}</td></tr>`).join('') +
     '</table>';
   try {
@@ -67,7 +71,7 @@ module.exports = async function handler(req, res) {
         sender: { name: 'Site tangram.cx', email: expediteur },
         to: [{ email: destinataire }],
         replyTo: { email: d.email, name: d.nom },
-        subject: `Demande d'essai : ${d.organisation}`,
+        subject: `${demande} : ${d.organisation}`,
         textContent: texte,
         htmlContent: htmlContenu,
       }),
